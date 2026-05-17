@@ -43,14 +43,55 @@ A terminal-native Markdown & JSON editor with live preview, built with Bun + Typ
 
 Requires [Bun](https://bun.sh) ≥ 1.0.
 
+### 1. Install Bun (if not already installed)
+
+```bash
+curl -fsSL https://bun.sh/install | bash
+```
+
+Then restart your shell or `source ~/.zshrc` / `source ~/.bashrc` so the `bun` command is on your PATH.
+
+### 2. Clone and install dependencies
+
 ```bash
 git clone https://github.com/KPJCK/insheditor.git
 cd insheditor
 bun install
+```
+
+### 3. Link it globally so you can run `insheditor` from anywhere
+
+```bash
 bun link
 ```
 
-After `bun link`, the `insheditor` command is available in your PATH.
+This registers the `insheditor` binary in your global Bun PATH (`~/.bun/bin/insheditor`). Make sure `~/.bun/bin` is on your `$PATH` — Bun's installer normally adds this automatically. To check:
+
+```bash
+echo $PATH | grep -q "$HOME/.bun/bin" && echo "✓ on PATH" || echo "✗ not on PATH"
+```
+
+If not on PATH, add this line to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+export PATH="$HOME/.bun/bin:$PATH"
+```
+
+### 4. Verify
+
+```bash
+which insheditor       # → /Users/you/.bun/bin/insheditor
+insheditor --help      # → CLI help text
+insheditor README.md   # → open this README in the editor
+```
+
+### Uninstall
+
+```bash
+cd insheditor
+bun unlink             # removes the global symlink
+cd .. && rm -rf insheditor
+```
 
 ## Usage
 
