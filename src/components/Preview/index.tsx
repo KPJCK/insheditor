@@ -32,8 +32,9 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
 
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
+  const BUFFER = 4
   const visibleLines = useMemo(
-    () => lines.slice(scrollOffset, scrollOffset + visibleRows),
+    () => lines.slice(scrollOffset, scrollOffset + visibleRows + BUFFER),
     [lines, scrollOffset, visibleRows]
   )
 
@@ -57,10 +58,10 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
           <Text color={mocha.overlay0}>   Edit freely — save with Ctrl+S</Text>
         </Box>
       ) : (
-        <Box flexDirection="row" height={visibleRows}>
+        <Box flexDirection="row">
           <Box flexGrow={1} flexDirection="column" paddingLeft={1} overflow="hidden">
             {visibleLines.map((line, i) => (
-              <Text key={scrollOffset + i} wrap="truncate">{line}</Text>
+              <Text key={scrollOffset + i} wrap="truncate">{line || ' '}</Text>
             ))}
           </Box>
           {scrollbar.length > 0 && (

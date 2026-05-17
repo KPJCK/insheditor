@@ -54,7 +54,8 @@ function Editor({
     dispatch({ type: 'ADJUST_SCROLL', visibleRows })
   }, [cursor.row, visibleRows, dispatch])
 
-  const visibleLines = lines.slice(scrollOffset, scrollOffset + visibleRows)
+  const BUFFER = 4
+  const visibleLines = lines.slice(scrollOffset, scrollOffset + visibleRows + BUFFER)
   const scrollbar = buildScrollbar(lines.length, scrollOffset, visibleRows)
 
   const renderLines = () => visibleLines.map((line, visIdx) => {
@@ -63,7 +64,7 @@ function Editor({
 
     if (!isActiveLine) {
       const rendered = fileType === 'json' ? highlightJsonLine(line) : line
-      return <Text key={absRow} wrap="truncate">{rendered}</Text>
+      return <Text key={absRow} wrap="truncate">{rendered || ' '}</Text>
     }
 
     const before = line.slice(0, cursor.col)
