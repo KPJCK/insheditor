@@ -8,6 +8,7 @@ export interface UseExplorerReturn {
   explorerWidth: number
   promptMode: 'none' | 'new' | 'rename'
   promptValue: string
+  explorerMode: 'navigate' | 'action'
   openExplorer: () => void
   closeExplorer: () => void
   moveUp: () => void
@@ -22,4 +23,6 @@ export interface UseExplorerReturn {
   confirmPrompt: () => { openPath?: string }
   cancelPrompt: () => void
   resizeExplorer: (delta: number) => void
+  enterActionMode: () => void
+  exitActionMode: () => void
 }

@@ -7,17 +7,19 @@ import type { ExplorerProps } from './types.js'
 
 /**
  * Explorer renders the file tree for the current working directory.
- * Handles navigation (↑↓←→), folder toggle (Space), and file operations
- * (n new, r rename, d delete) when isActive is true.
+ * Handles navigation (↑↓←→) in navigate mode. Press Space to enter action
+ * mode where file operations (n new, r rename, d delete) are available.
  */
 function Explorer({
   visibleEntries, selectedIndex, explorerWidth, isActive, activeFilePath,
-  promptMode, promptValue,
-  moveUp, moveDown, expandOrOpen, collapse, toggleFolder,
+  promptMode, promptValue, explorerMode,
+  moveUp, moveDown, expandOrOpen, collapse,
   beginNew, beginRename, confirmDelete, setPromptValue, confirmPrompt, cancelPrompt,
+  enterActionMode, exitActionMode,
   onOpenFile, onDeleteFile, onNextPanel, onResizeExplorer,
 }: ExplorerProps) {
   useInput((input, key) => {
+    // 1. Prompt mode (inline new/rename input) — existing behavior
     if (promptMode !== 'none') {
       if (key.return) {
         const result = confirmPrompt()
@@ -26,6 +28,26 @@ function Explorer({
       if (key.escape) cancelPrompt()
       return
     }
+
+    // 2. Action mode — only file-op keys + escape/space to cancel
+    if (explorerMode === 'action') {
+      if (key.escape || input === ' ') { exitActionMode(); return }
+      if (input === 'n') { exitActionMode(); beginNew(); return }
+      if (input === 'r') { exitActionMode(); beginRename(); return }
+      if (input === 'd') {
+        const entry = visibleEntries[selectedIndex]
+        if (entry) {
+          confirmDelete()
+          onDeleteFile(entry.path)
+        }
+        exitActionMode()
+        return
+      }
+      return  // ignore all other keys in action mode
+    }
+
+    // 3. Navigate mode — default
+    if (key.tab) { onNextPanel(); return }
     if (key.upArrow) { moveUp(); return }
     if (key.downArrow) { moveDown(); return }
     if (key.rightArrow || key.return) {
@@ -36,18 +58,7 @@ function Explorer({
     if (key.leftArrow) { collapse(); return }
     if (input === '[') { onResizeExplorer(-2); return }
     if (input === ']') { onResizeExplorer(2); return }
-    if (input === ' ') { toggleFolder(); return }
-    if (input === 'n') { beginNew(); return }
-    if (input === 'r') { beginRename(); return }
-    if (input === 'd') {
-      const entry = visibleEntries[selectedIndex]
-      if (entry) {
-        confirmDelete()
-        onDeleteFile(entry.path)
-      }
-      return
-    }
-    if (key.tab) { onNextPanel(); return }
+    if (input === ' ') { enterActionMode(); return }
   }, { isActive })
 
   const filesLabel = gradient('FILES', mocha.mauve, mocha.pink)

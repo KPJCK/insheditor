@@ -33,7 +33,7 @@ function Hint({ keys, action }: { keys: string[]; action: string }): ReactNode {
  * Always shows shortcuts; shows an unsaved-changes warning above them when quitPending is true.
  * Displays [PANELS] mode label when focusMode is on, [EDIT] otherwise.
  */
-function BottomBar({ focus, explorerOpen, editorOpen, isDirty, quitPending, focusMode }: BottomBarProps) {
+function BottomBar({ focus, explorerOpen, editorOpen, isDirty, quitPending, focusMode, explorerMode }: BottomBarProps) {
   const modeLabel = focusMode ? '[PANELS]' : '[EDIT]'
   const modeColor = focusMode ? mocha.mauve : mocha.green
 
@@ -57,18 +57,25 @@ function BottomBar({ focus, explorerOpen, editorOpen, isDirty, quitPending, focu
         <Hint keys={['Ctrl', 'W']} action="panels" />
       </Box>
     )
-  } else if (focus === 'explorer') {
+  } else if (focus === 'explorer' && explorerMode === 'action') {
     hintsJsx = (
       <Box flexDirection="row">
-        <Hint keys={['[']} action="shrink" />
-        <Hint keys={[']']} action="grow" />
-        <Hint keys={['↑↓']} action="navigate" />
-        <Hint keys={['Enter']} action="open" />
         <Hint keys={['n']} action="new" />
         <Hint keys={['r']} action="rename" />
         <Hint keys={['d']} action="delete" />
-        <Hint keys={['Ctrl', 'R']} action="open editor" />
-        <Hint keys={['Ctrl', 'W']} action="panels" />
+        <Hint keys={['Space']} action="cancel" />
+        <Hint keys={['Esc']} action="exit actions" />
+      </Box>
+    )
+  } else if (focus === 'explorer') {
+    hintsJsx = (
+      <Box flexDirection="row">
+        <Hint keys={['↑↓']} action="navigate" />
+        <Hint keys={['Enter']} action="open" />
+        <Hint keys={['Space']} action="actions" />
+        <Hint keys={['[']} action="shrink" />
+        <Hint keys={[']']} action="grow" />
+        <Hint keys={['Ctrl', 'R']} action="edit file" />
       </Box>
     )
   } else {

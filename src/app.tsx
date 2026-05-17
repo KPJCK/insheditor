@@ -127,7 +127,18 @@ export function App({ initialPath }: AppProps) {
     if (input === 's') { handleSave(); return }
     if (input === 'q') { handleQuit(); return }
     if (input === 'e') { handleToggleExplorer(); return }
-    if (input === 'r') { handleToggleEditor(); return }
+    if (input === 'r') {
+      if (focus === 'explorer' && !editorOpen) {
+        const entry = explorer.visibleEntries[explorer.selectedIndex]
+        if (entry && !entry.isDir) {
+          const lines = file.openFile(entry.path)
+          editor.dispatch({ type: 'SET_LINES', lines })
+          setPreviewScrollOffset(0)
+        }
+      }
+      handleToggleEditor()
+      return
+    }
     if (input === 'w') { handleToggleFocusMode(); return }
   })
 
@@ -204,6 +215,7 @@ export function App({ initialPath }: AppProps) {
         isDirty={editor.isDirty}
         quitPending={quitPending}
         focusMode={focusMode}
+        explorerMode={explorer.explorerMode}
       />
     </Box>
   )

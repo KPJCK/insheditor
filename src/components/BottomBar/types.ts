@@ -5,4 +5,5 @@ export interface BottomBarProps {
   isDirty: boolean
   quitPending: boolean
   focusMode: boolean
+  explorerMode: 'navigate' | 'action'
 }

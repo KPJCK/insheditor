@@ -12,6 +12,7 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
   const [explorerWidth, setExplorerWidth] = useState(24)
   const [promptMode, setPromptMode] = useState<'none' | 'new' | 'rename'>('none')
   const [promptValue, setPromptValue] = useState('')
+  const [explorerMode, setExplorerMode] = useState<'navigate' | 'action'>('navigate')
 
   const visibleEntries = buildVisibleEntries(allEntries)
 
@@ -81,6 +82,7 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
       try { unlinkSync(entry.path) } catch {}
     }
     setAllEntries(buildTree(cwd))
+    setExplorerMode('navigate')
   }, [allEntries, selectedIndex, cwd])
 
   const confirmPrompt = useCallback((): { openPath?: string } => {
@@ -92,6 +94,7 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
       writeFileSync(newPath, '', 'utf-8')
       setAllEntries(buildTree(cwd))
       setPromptMode('none')
+      setExplorerMode('navigate')
       return { openPath: newPath }
     }
     if (promptMode === 'rename' && entry) {
@@ -99,6 +102,7 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
       renameSync(entry.path, newPath)
       setAllEntries(buildTree(cwd))
       setPromptMode('none')
+      setExplorerMode('navigate')
     }
     return {}
   }, [allEntries, selectedIndex, promptMode, promptValue, cwd])
@@ -106,7 +110,11 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
   const cancelPrompt = useCallback(() => {
     setPromptMode('none')
     setPromptValue('')
+    setExplorerMode('navigate')
   }, [])
+
+  const enterActionMode = useCallback(() => setExplorerMode('action'), [])
+  const exitActionMode  = useCallback(() => setExplorerMode('navigate'), [])
 
   const resizeExplorer = useCallback((delta: number) => {
     setExplorerWidth(w => Math.max(16, Math.min(40, w + delta)))
@@ -114,10 +122,11 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
 
   return {
     allEntries, visibleEntries, selectedIndex, explorerOpen, explorerWidth,
-    promptMode, promptValue,
+    promptMode, promptValue, explorerMode,
     openExplorer, closeExplorer, moveUp, moveDown, expandOrOpen, collapse,
     toggleFolder, beginNew, beginRename, confirmDelete, setPromptValue,
     confirmPrompt, cancelPrompt, resizeExplorer,
+    enterActionMode, exitActionMode,
   }
 }
 
