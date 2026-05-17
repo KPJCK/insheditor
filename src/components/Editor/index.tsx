@@ -41,7 +41,7 @@ function Editor({
 
   useEffect(() => {
     dispatch({ type: 'ADJUST_SCROLL', visibleRows })
-  }, [cursor.row, visibleRows])
+  }, [cursor.row, visibleRows, dispatch])
 
   const visibleLines = lines.slice(scrollOffset, scrollOffset + visibleRows)
 
