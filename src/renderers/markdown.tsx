@@ -4,6 +4,7 @@ import { marked, type Token, type Tokens } from 'marked'
 import { mocha } from '../theme/mocha.js'
 import { gradient } from '../theme/gradient.js'
 import { visibleLength } from '../utils/visibleLength.js'
+import { colorizeColorCodes } from '../utils/colorize.js'
 import type { MarkdownPreviewProps } from './markdown.types.js'
 
 /**
@@ -81,7 +82,7 @@ export function renderMarkdownLines(content: string, width: number): string[] {
         lines.push('')
         lines.push(`${dim}${topBar}${rst}`)
         for (const codeLine of t.text.split('\n')) {
-          lines.push(`${dim}│${rst} ${teal}${bg}${codeLine}${rst}`)
+          lines.push(`${dim}│${rst} ${teal}${bg}${colorizeColorCodes(codeLine)}${rst}`)
         }
         lines.push(`${dim}${botBar}${rst}`)
         lines.push('')
@@ -104,12 +105,14 @@ export function renderMarkdownLines(content: string, width: number): string[] {
 }
 
 function renderInline(text: string): string {
-  return text
-    .replace(/<[^>]+>/g, '')
-    .replace(/\*\*(.+?)\*\*/g, `\x1b[1m\x1b[38;2;245;224;220m$1\x1b[0m`)
-    .replace(/\*(.+?)\*/g, `\x1b[3m\x1b[38;2;243;139;168m$1\x1b[0m`)
-    .replace(/`(.+?)`/g, `\x1b[38;2;148;226;213m\x1b[48;2;49;50;68m$1\x1b[0m`)
-    .replace(/\[(.+?)\]\(.+?\)/g, `\x1b[4m\x1b[38;2;137;180;250m$1\x1b[0m`)
+  return colorizeColorCodes(
+    text
+      .replace(/<[^>]+>/g, '')
+      .replace(/\*\*(.+?)\*\*/g, `\x1b[1m\x1b[38;2;245;224;220m$1\x1b[0m`)
+      .replace(/\*(.+?)\*/g, `\x1b[3m\x1b[38;2;243;139;168m$1\x1b[0m`)
+      .replace(/`(.+?)`/g, `\x1b[38;2;148;226;213m\x1b[48;2;49;50;68m$1\x1b[0m`)
+      .replace(/\[(.+?)\]\(.+?\)/g, `\x1b[4m\x1b[38;2;137;180;250m$1\x1b[0m`)
+  )
 }
 
 function renderToken(token: Token, key: number): ReactNode {
