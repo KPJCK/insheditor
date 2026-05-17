@@ -41,7 +41,6 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
       flexDirection="column"
       borderStyle="round"
       borderColor={isActive ? mocha.mauve : mocha.overlay0}
-      overflow="hidden"
     >
       {fileType === 'unknown' ? (
         <Box flexDirection="column" paddingX={1} paddingY={1}>

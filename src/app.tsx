@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Box, Text, useWindowSize } from 'ink'
 import useEditor from './hooks/useEditor.js'
 import useExplorer from './hooks/useExplorer.js'
@@ -17,7 +17,11 @@ import type { AppProps } from './app.types.js'
  */
 export function App({ initialPath }: AppProps) {
   const { columns: termWidth, rows: termHeight } = useWindowSize()
-  const visibleRows = termHeight - 4
+  const middleHeight = termHeight - 2  // subtract TopBar + BottomBar
+  const previewPanelRows = Math.floor(middleHeight * 2 / 5)
+  const editorPanelRows  = middleHeight - previewPanelRows
+  const previewVisibleRows = Math.max(1, previewPanelRows - 2)  // subtract top+bottom border
+  const editorVisibleRows  = Math.max(1, editorPanelRows  - 2)
 
   const file = useFile(initialPath)
   const editor = useEditor([''])
@@ -85,6 +89,10 @@ export function App({ initialPath }: AppProps) {
     }
   }, [file.filePath, editor.dispatch])
 
+  const handleScrollPreview = useCallback((delta: number) => {
+    setPreviewScrollOffset(o => Math.max(0, o + delta))
+  }, [])
+
   const isTooNarrow = termWidth < 60
 
   return (
@@ -115,36 +123,38 @@ export function App({ initialPath }: AppProps) {
               onResizeExplorer={explorer.resizeExplorer}
             />
           )}
-          <Editor
-            lines={editor.lines}
-            cursor={editor.cursor}
-            scrollOffset={editor.scrollOffset}
-            isDirty={editor.isDirty}
-            dispatch={editor.dispatch}
-            handleCopy={editor.handleCopy}
-            handlePaste={editor.handlePaste}
-            isActive={focus === 'editor'}
-            fileType={file.fileType}
-            visibleRows={visibleRows}
-            onSave={handleSave}
-            onQuit={handleQuit}
-            onToggleExplorer={handleToggleExplorer}
-            onToggleFocusMode={handleToggleFocusMode}
-            onNextPanel={handleNextPanel}
-            focusMode={focusMode}
-          />
-          <Preview
-            content={editor.lines.join('\n')}
-            fileType={file.fileType}
-            filePath={file.filePath}
-            isActive={focus === 'preview'}
-            scrollOffset={previewScrollOffset}
-            focusMode={focusMode}
-            visibleRows={visibleRows}
-            onScrollPreview={(delta) => setPreviewScrollOffset(o => Math.max(0, o + delta))}
-            onToggleFocusMode={handleToggleFocusMode}
-            onNextPanel={handleNextPanel}
-          />
+          <Box flexGrow={1} flexDirection="column" overflow="hidden">
+            <Preview
+              content={editor.lines.join('\n')}
+              fileType={file.fileType}
+              filePath={file.filePath}
+              isActive={focus === 'preview'}
+              scrollOffset={previewScrollOffset}
+              focusMode={focusMode}
+              visibleRows={previewVisibleRows}
+              onScrollPreview={handleScrollPreview}
+              onToggleFocusMode={handleToggleFocusMode}
+              onNextPanel={handleNextPanel}
+            />
+            <Editor
+              lines={editor.lines}
+              cursor={editor.cursor}
+              scrollOffset={editor.scrollOffset}
+              isDirty={editor.isDirty}
+              dispatch={editor.dispatch}
+              handleCopy={editor.handleCopy}
+              handlePaste={editor.handlePaste}
+              isActive={focus === 'editor'}
+              fileType={file.fileType}
+              visibleRows={editorVisibleRows}
+              onSave={handleSave}
+              onQuit={handleQuit}
+              onToggleExplorer={handleToggleExplorer}
+              onToggleFocusMode={handleToggleFocusMode}
+              onNextPanel={handleNextPanel}
+              focusMode={focusMode}
+            />
+          </Box>
         </Box>
       )}
       <BottomBar
