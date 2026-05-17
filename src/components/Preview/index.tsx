@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Box, Text, useInput, useWindowSize } from 'ink'
+import { Box, Text, useInput } from 'ink'
 import { mocha } from '../../theme/mocha.js'
 import { renderMarkdownLines } from '../../renderers/markdown.js'
 import { renderJsonLines } from '../../renderers/json-tree.js'
@@ -11,9 +11,7 @@ import type { PreviewProps } from './types.js'
  * Markdown and JSON get syntax-colored output; other types show a placeholder.
  * When isActive, arrow keys and Page Up/Down scroll the content.
  */
-function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, focusMode, visibleRows, onToggleFocusMode, onNextPanel }: PreviewProps) {
-  const { columns } = useWindowSize()
-
+function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, focusMode, visibleRows, onToggleFocusMode, onNextPanel, availableWidth }: PreviewProps) {
   useInput((input, key) => {
     if (key.ctrl && input === 'w') { onToggleFocusMode(); return }
     if (key.tab) { onNextPanel(); return }
@@ -24,7 +22,7 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
     if (key.pageDown) { onScrollPreview(Math.max(3, Math.floor(visibleRows / 2))); return }
   }, { isActive })
 
-  const contentWidth = Math.max(1, columns - 4)  // subtract borders + padding
+  const contentWidth = Math.max(1, availableWidth - 2 - 1)  // subtract panel borders (left+right) + scrollbar column
 
   const lines = useMemo(() => {
     if (fileType === 'markdown') return renderMarkdownLines(content, contentWidth)
@@ -46,10 +44,12 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
 
   return (
     <Box
-      flexGrow={2}
+      flexGrow={1}
       flexDirection="column"
       borderStyle="round"
       borderColor={isActive ? mocha.mauve : mocha.overlay0}
+      overflow="hidden"
+      width={availableWidth}
     >
       {fileType === 'unknown' ? (
         <Box flexDirection="column" paddingX={1} paddingY={1}>
@@ -58,7 +58,7 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
         </Box>
       ) : (
         <Box flexDirection="row" height={visibleRows}>
-          <Box flexGrow={1} flexDirection="column" paddingLeft={1}>
+          <Box flexGrow={1} flexDirection="column" paddingLeft={1} overflow="hidden">
             {visibleLines.map((line, i) => (
               <Text key={scrollOffset + i} wrap="truncate">{line}</Text>
             ))}

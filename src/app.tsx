@@ -93,6 +93,9 @@ export function App({ initialPath }: AppProps) {
     setPreviewScrollOffset(o => Math.max(0, o + delta))
   }, [])
 
+  const explorerCols = explorer.explorerOpen ? explorer.explorerWidth + 2 : 0  // +2 for Explorer borders
+  const availableWidth = termWidth - explorerCols  // width of the right vertical column
+
   const isTooNarrow = termWidth < 60
 
   return (
@@ -135,6 +138,7 @@ export function App({ initialPath }: AppProps) {
               onScrollPreview={handleScrollPreview}
               onToggleFocusMode={handleToggleFocusMode}
               onNextPanel={handleNextPanel}
+              availableWidth={availableWidth}
               flexGrow={1}
             />
             <Editor

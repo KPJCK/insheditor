@@ -11,4 +11,5 @@ export interface PreviewProps {
   visibleRows: number
   onToggleFocusMode: () => void
   onNextPanel: () => void
+  availableWidth: number
 }
