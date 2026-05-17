@@ -23,6 +23,7 @@ export function App({ initialPath }: AppProps) {
   const editor = useEditor([''])
   const explorer = useExplorer(process.cwd())
   const [focus, setFocus] = useState<'editor' | 'explorer' | 'preview'>('editor')
+  const [focusMode, setFocusMode] = useState(false)
   const [quitPending, setQuitPending] = useState(false)
   const [previewScrollOffset, setPreviewScrollOffset] = useState(0)
 
@@ -56,7 +57,11 @@ export function App({ initialPath }: AppProps) {
     }
   }, [explorer.explorerOpen, explorer.closeExplorer, explorer.openExplorer])
 
-  const handleSwitchFocus = useCallback(() => {
+  const handleToggleFocusMode = useCallback(() => {
+    setFocusMode(m => !m)
+  }, [])
+
+  const handleNextPanel = useCallback(() => {
     setFocus(f => {
       if (f === 'editor') return explorer.explorerOpen ? 'explorer' : 'preview'
       if (f === 'explorer') return 'preview'
@@ -102,7 +107,8 @@ export function App({ initialPath }: AppProps) {
               activeFilePath={file.filePath}
               onOpenFile={handleOpenFile}
               onDeleteFile={handleDeleteFile}
-              onSwitchFocus={handleSwitchFocus}
+              onToggleFocusMode={handleToggleFocusMode}
+              onNextPanel={handleNextPanel}
               onResizeExplorer={explorer.resizeExplorer}
             />
           )}
@@ -120,7 +126,9 @@ export function App({ initialPath }: AppProps) {
             onSave={handleSave}
             onQuit={handleQuit}
             onToggleExplorer={handleToggleExplorer}
-            onSwitchFocus={handleSwitchFocus}
+            onToggleFocusMode={handleToggleFocusMode}
+            onNextPanel={handleNextPanel}
+            focusMode={focusMode}
           />
           <Preview
             content={editor.lines.join('\n')}
@@ -128,7 +136,10 @@ export function App({ initialPath }: AppProps) {
             filePath={file.filePath}
             isActive={focus === 'preview'}
             scrollOffset={previewScrollOffset}
+            focusMode={focusMode}
             onScrollPreview={(delta) => setPreviewScrollOffset(o => Math.max(0, o + delta))}
+            onToggleFocusMode={handleToggleFocusMode}
+            onNextPanel={handleNextPanel}
           />
         </Box>
       )}
@@ -137,6 +148,7 @@ export function App({ initialPath }: AppProps) {
         explorerOpen={explorer.explorerOpen}
         isDirty={editor.isDirty}
         quitPending={quitPending}
+        focusMode={focusMode}
       />
     </Box>
   )

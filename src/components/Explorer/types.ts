@@ -5,6 +5,7 @@ export interface ExplorerProps extends UseExplorerReturn {
   activeFilePath: string | null
   onOpenFile: (path: string) => void
   onDeleteFile: (path: string) => void
-  onSwitchFocus: () => void
+  onToggleFocusMode: () => void
+  onNextPanel: () => void
   onResizeExplorer: (delta: number) => void
 }

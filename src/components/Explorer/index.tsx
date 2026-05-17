@@ -15,7 +15,7 @@ function Explorer({
   promptMode, promptValue,
   moveUp, moveDown, expandOrOpen, collapse, toggleFolder,
   beginNew, beginRename, confirmDelete, setPromptValue, confirmPrompt, cancelPrompt,
-  onOpenFile, onDeleteFile, onSwitchFocus, onResizeExplorer,
+  onOpenFile, onDeleteFile, onToggleFocusMode, onNextPanel, onResizeExplorer,
 }: ExplorerProps) {
   useInput((input, key) => {
     if (promptMode !== 'none') {
@@ -47,7 +47,8 @@ function Explorer({
       }
       return
     }
-    if (key.ctrl && input === 'w') { onSwitchFocus(); return }
+    if (key.ctrl && input === 'w') { onToggleFocusMode(); return }
+    if (key.tab) { onNextPanel(); return }
   }, { isActive })
 
   const filesLabel = gradient('FILES', mocha.mauve, mocha.pink)

@@ -6,5 +6,8 @@ export interface PreviewProps {
   filePath: string | null
   isActive: boolean
   scrollOffset: number
+  focusMode: boolean
   onScrollPreview?: (delta: number) => void
+  onToggleFocusMode: () => void
+  onNextPanel: () => void
 }

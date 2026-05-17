@@ -17,5 +17,7 @@ export interface EditorProps {
   onSave: () => void
   onQuit: () => void
   onToggleExplorer: () => void
-  onSwitchFocus: () => void
+  onToggleFocusMode: () => void
+  onNextPanel: () => void
+  focusMode: boolean
 }

@@ -3,4 +3,5 @@ export interface BottomBarProps {
   explorerOpen: boolean
   isDirty: boolean
   quitPending: boolean
+  focusMode: boolean
 }

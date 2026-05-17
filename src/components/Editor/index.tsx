@@ -12,14 +12,14 @@ import type { EditorProps } from './types.js'
 function Editor({
   lines, cursor, scrollOffset, dispatch, handleCopy, handlePaste,
   isActive, fileType, visibleRows,
-  onSave, onQuit, onToggleExplorer, onSwitchFocus,
+  onSave, onQuit, onToggleExplorer, onToggleFocusMode, onNextPanel, focusMode,
 }: EditorProps) {
   useInput((input, key) => {
     if (key.ctrl) {
       if (input === 's') { onSave(); return }
       if (input === 'q') { onQuit(); return }
       if (input === 'e') { onToggleExplorer(); return }
-      if (input === 'w') { onSwitchFocus(); return }
+      if (input === 'w') { onToggleFocusMode(); return }
       if (input === 'z') { dispatch({ type: 'UNDO' }); return }
       if (input === 'y') { dispatch({ type: 'REDO' }); return }
       if (input === 'c') { handleCopy(); return }
@@ -40,7 +40,11 @@ function Editor({
     }
     if (key.return) { dispatch({ type: 'NEWLINE' }); return }
     if (key.backspace || key.delete) { dispatch({ type: 'DELETE_BACK' }); return }
-    if (key.tab) { dispatch({ type: 'TAB' }); return }
+    if (key.tab) {
+      if (focusMode) { onNextPanel(); return }
+      dispatch({ type: 'TAB' })
+      return
+    }
     if (input === '\x7f') { dispatch({ type: 'DELETE_FWD' }); return }
     if (input && !key.meta) dispatch({ type: 'INSERT', char: input })
   }, { isActive })
