@@ -4,6 +4,7 @@ import { mocha } from '../../theme/mocha.js'
 import { renderMarkdownLines } from '../../renderers/markdown.js'
 import { renderJsonLines } from '../../renderers/json-tree.js'
 import { buildScrollbar } from '../../utils/scrollbar.js'
+import { wrapLines } from '../../utils/wrapLines.js'
 import type { PreviewProps } from './types.js'
 
 /**
@@ -20,8 +21,13 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
     return []
   }, [content, fileType, contentWidth])
 
+  const wrappedLines = useMemo(
+    () => wrapLines(lines, contentWidth),
+    [lines, contentWidth]
+  )
+
   const scrollBy = (delta: number) => {
-    const maxOffset = Math.max(0, lines.length - visibleRows)
+    const maxOffset = Math.max(0, wrappedLines.length - visibleRows)
     const target    = Math.max(0, Math.min(scrollOffset + delta, maxOffset))
     const actual    = target - scrollOffset
     if (actual !== 0 && onScrollPreview) onScrollPreview(actual)
@@ -38,15 +44,15 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
   const padded = useMemo(() => {
-    const sliced = lines.slice(scrollOffset, scrollOffset + visibleRows)
+    const sliced = wrappedLines.slice(scrollOffset, scrollOffset + visibleRows)
     const result = [...sliced]
     while (result.length < visibleRows) result.push('')
     return result
-  }, [lines, scrollOffset, visibleRows])
+  }, [wrappedLines, scrollOffset, visibleRows])
 
   const scrollbar = useMemo(
-    () => buildScrollbar(lines.length, scrollOffset, visibleRows),
-    [lines.length, scrollOffset, visibleRows]
+    () => buildScrollbar(wrappedLines.length, scrollOffset, visibleRows),
+    [wrappedLines.length, scrollOffset, visibleRows]
   )
 
   return (
