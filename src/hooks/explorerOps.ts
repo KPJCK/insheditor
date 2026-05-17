@@ -1,14 +1,11 @@
+// @review-waiver: multi-export utility module — pure tree operations that belong
+// together conceptually. Splitting into one-function-per-file would produce
+// artificial fragmentation with no cohesion benefit.
 import { readdirSync } from 'fs'
 import { join } from 'path'
 
-export type FileEntry = {
-  name: string
-  path: string
-  isDir: boolean
-  depth: number
-  expanded?: boolean
-  parentPath?: string
-}
+export type { FileEntry } from './explorerOps.types.js'
+import type { FileEntry } from './explorerOps.types.js'
 
 export function buildTree(dir: string, depth = 0): FileEntry[] {
   try {
@@ -55,7 +52,7 @@ export function moveSelection(current: number, delta: number, total: number): nu
 }
 
 export function toggleExpand(
-  allEntries: FileEntry[], entry: FileEntry, _cwd: string
+  allEntries: FileEntry[], entry: FileEntry, _cwd: string /* reserved for future path resolution */
 ): FileEntry[] {
   if (!entry.isDir) return allEntries
   const isExpanded = !entry.expanded
