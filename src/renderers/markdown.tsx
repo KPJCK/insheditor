@@ -77,14 +77,13 @@ export function renderMarkdownLines(content: string, width: number): string[] {
           : `╭${'─'.repeat(frameWidth)}╮`
         const botBar = `╰${'─'.repeat(frameWidth)}╯`
         const dim = '\x1b[38;2;108;112;134m'   // overlay0
-        const bg  = '\x1b[48;2;49;50;68m'      // surface0 bg
         const rst = '\x1b[0m'
 
         const highlighted = highlightCode(t.text, t.lang)
         lines.push('')
         lines.push(`${dim}${topBar}${rst}`)
         for (const codeLine of highlighted.split('\n')) {
-          lines.push(`${dim}│${rst} ${bg}${colorizeColorCodes(codeLine)}${rst}`)
+          lines.push(`${dim}│${rst} ${colorizeColorCodes(codeLine)}`)
         }
         lines.push(`${dim}${botBar}${rst}`)
         lines.push('')
