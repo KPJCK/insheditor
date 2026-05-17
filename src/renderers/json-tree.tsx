@@ -3,6 +3,72 @@ import { Box, Text } from 'ink'
 import { mocha } from '../theme/mocha.js'
 import type { JsonValue, JsonPreviewProps } from './json-tree.types.js'
 
+// ANSI color constants for renderJsonLines
+const C_KEY    = '\x1b[38;2;137;180;250m'  // blue
+const C_STR    = '\x1b[38;2;166;227;161m'  // green
+const C_NUM    = '\x1b[38;2;250;179;135m'  // peach
+const C_BOOL   = '\x1b[38;2;203;166;247m'  // mauve
+const C_NULL   = '\x1b[38;2;243;139;168m'  // red
+const C_BRACE  = '\x1b[38;2;186;194;222m'  // subtext1
+const C_RESET  = '\x1b[0m'
+
+function renderJsonValue(value: JsonValue, depth: number, lines: string[], label?: string): void {
+  const indent = '  '.repeat(depth)
+  const labelStr = label !== undefined ? `${C_KEY}"${label}": ${C_RESET}` : ''
+
+  if (value === null) {
+    lines.push(`${indent}${labelStr}${C_NULL}null${C_RESET}`)
+    return
+  }
+  if (typeof value === 'boolean') {
+    lines.push(`${indent}${labelStr}${C_BOOL}${String(value)}${C_RESET}`)
+    return
+  }
+  if (typeof value === 'number') {
+    lines.push(`${indent}${labelStr}${C_NUM}${value}${C_RESET}`)
+    return
+  }
+  if (typeof value === 'string') {
+    lines.push(`${indent}${labelStr}${C_STR}"${value}"${C_RESET}`)
+    return
+  }
+  if (Array.isArray(value)) {
+    lines.push(`${indent}${labelStr}${C_BRACE}[${C_RESET}`)
+    for (const item of value) {
+      renderJsonValue(item, depth + 1, lines)
+    }
+    lines.push(`${indent}${C_BRACE}]${C_RESET}`)
+    return
+  }
+  // object
+  const entries = Object.entries(value as Record<string, JsonValue>)
+  lines.push(`${indent}${labelStr}${C_BRACE}{${C_RESET}`)
+  for (const [k, v] of entries) {
+    renderJsonValue(v, depth + 1, lines, k)
+  }
+  lines.push(`${indent}${C_BRACE}}${C_RESET}`)
+}
+
+/**
+ * renderJsonLines returns ANSI-colored lines for JSON content, suitable
+ * for line-slicing scroll in the Preview component.
+ */
+export function renderJsonLines(content: string): string[] {
+  if (content.trim() === '') {
+    return [`${C_NULL}{ }${C_RESET}`]
+  }
+  try {
+    const parsed = JSON.parse(content) as JsonValue
+    const lines: string[] = []
+    renderJsonValue(parsed, 0, lines)
+    return lines
+  } catch (e) {
+    const match = String(e).match(/position (\d+)/)
+    const pos = match ? ` at position ${match[1]}` : ''
+    return [`${C_NULL}⚠ Invalid JSON${pos}${C_RESET}`]
+  }
+}
+
 interface JsonNodeProps { value: JsonValue; depth?: number; label?: string }
 
 function JsonNode({ value, depth = 0, label }: JsonNodeProps): ReactElement {

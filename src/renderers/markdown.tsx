@@ -5,6 +5,77 @@ import { mocha } from '../theme/mocha.js'
 import { gradient } from '../theme/gradient.js'
 import type { MarkdownPreviewProps } from './markdown.types.js'
 
+/**
+ * renderMarkdownLines parses markdown content and returns an array of
+ * ANSI-styled strings, one per terminal line, for line-slicing scroll.
+ */
+export function renderMarkdownLines(content: string, width: number): string[] {
+  const tokens = marked.lexer(content)
+  const lines: string[] = []
+
+  for (const token of tokens) {
+    switch (token.type) {
+      case 'heading': {
+        const t = token as Tokens.Heading
+        lines.push('')
+        if (t.depth === 1) {
+          lines.push(`\x1b[1m${gradient(t.text, mocha.mauve, mocha.blue)}\x1b[0m`)
+        } else if (t.depth === 2) {
+          lines.push(`\x1b[1m${gradient(t.text, mocha.blue, mocha.sapphire)}\x1b[0m`)
+        } else {
+          lines.push(`\x1b[1m\x1b[38;2;116;199;236m${t.text}\x1b[0m`)
+        }
+        break
+      }
+      case 'paragraph': {
+        const t = token as Tokens.Paragraph
+        lines.push(renderInline(t.text))
+        lines.push('')
+        break
+      }
+      case 'list': {
+        const t = token as Tokens.List
+        t.items.forEach((item, i) => {
+          if (t.ordered) {
+            lines.push(`\x1b[38;2;250;179;135m${i + 1}. \x1b[0m${renderInline(item.text)}`)
+          } else {
+            lines.push(`\x1b[38;2;166;227;161m● \x1b[0m${renderInline(item.text)}`)
+          }
+        })
+        break
+      }
+      case 'blockquote': {
+        const t = token as Tokens.Blockquote
+        for (const part of t.text.split('\n')) {
+          lines.push(`\x1b[38;2;203;166;247m▌ \x1b[0m${part}`)
+        }
+        break
+      }
+      case 'code': {
+        const t = token as Tokens.Code
+        lines.push('')
+        for (const codeLine of t.text.split('\n')) {
+          lines.push(`\x1b[38;2;148;226;213m\x1b[48;2;49;50;68m${codeLine}\x1b[0m`)
+        }
+        lines.push('')
+        break
+      }
+      case 'hr': {
+        lines.push(`\x1b[38;2;108;112;134m${'─'.repeat(Math.max(4, width - 4))}\x1b[0m`)
+        break
+      }
+      case 'space': {
+        lines.push('')
+        break
+      }
+      default:
+        break
+    }
+  }
+
+  return lines
+}
+
 function renderInline(text: string): string {
   return text
     .replace(/<[^>]+>/g, '')
