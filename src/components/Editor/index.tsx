@@ -63,7 +63,7 @@ function Editor({
 
     if (!isActiveLine) {
       const rendered = fileType === 'json' ? highlightJsonLine(line) : line
-      return <Text key={absRow} wrap="wrap">{rendered}</Text>
+      return <Text key={absRow} wrap="truncate">{rendered}</Text>
     }
 
     const before = line.slice(0, cursor.col)

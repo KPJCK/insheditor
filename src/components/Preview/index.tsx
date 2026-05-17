@@ -3,7 +3,6 @@ import { Box, Text, useInput, useWindowSize } from 'ink'
 import { mocha } from '../../theme/mocha.js'
 import { renderMarkdownLines } from '../../renderers/markdown.js'
 import { renderJsonLines } from '../../renderers/json-tree.js'
-import { effectiveRows } from '../../utils/visibleLength.js'
 import { buildScrollbar } from '../../utils/scrollbar.js'
 import type { PreviewProps } from './types.js'
 
@@ -33,26 +32,12 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
     return []
   }, [content, fileType, contentWidth])
 
-  const rowHeights = useMemo(
-    () => lines.map(line => effectiveRows(line, contentWidth)),
-    [lines, contentWidth]
-  )
-
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
-  const visibleLines = useMemo(() => {
-    const result: string[] = []
-    let skipped = 0
-    let used = 0
-    for (let i = 0; i < lines.length; i++) {
-      const h = rowHeights[i] ?? 1
-      if (skipped < scrollOffset) { skipped += h; continue }
-      if (used + h > visibleRows) break
-      result.push(lines[i]!)
-      used += h
-    }
-    return result
-  }, [lines, rowHeights, scrollOffset, visibleRows])
+  const visibleLines = useMemo(
+    () => lines.slice(scrollOffset, scrollOffset + visibleRows),
+    [lines, scrollOffset, visibleRows]
+  )
 
   const scrollbar = useMemo(
     () => buildScrollbar(lines.length, scrollOffset, visibleRows),
@@ -72,10 +57,10 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
           <Text color={mocha.overlay0}>   Edit freely — save with Ctrl+S</Text>
         </Box>
       ) : (
-        <Box flexDirection="row">
+        <Box flexDirection="row" height={visibleRows}>
           <Box flexGrow={1} flexDirection="column" paddingLeft={1}>
             {visibleLines.map((line, i) => (
-              <Text key={scrollOffset + i} wrap="wrap">{line}</Text>
+              <Text key={scrollOffset + i} wrap="truncate">{line}</Text>
             ))}
           </Box>
           {scrollbar.length > 0 && (
