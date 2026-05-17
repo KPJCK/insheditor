@@ -1,6 +1,5 @@
 #!/usr/bin/env bun
 import { defineCommand, runMain } from 'citty'
-import React from 'react'
 import { render } from 'ink'
 import { App } from './app.js'
 
@@ -10,7 +9,7 @@ const main = defineCommand({
     file: { type: 'positional', required: false, description: 'File to open' },
   },
   run({ args }) {
-    render(React.createElement(App, { initialPath: args.file ?? null }))
+    render(<App initialPath={args.file ?? null} />)
   },
 })
 

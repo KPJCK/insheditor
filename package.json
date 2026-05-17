@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "bin": {
-    "insheditor": "./src/index.ts"
+    "insheditor": "./src/index.tsx"
   },
   "scripts": {
     "start": "bun src/index.ts",
