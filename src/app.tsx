@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Box, Text, useWindowSize } from 'ink'
 import useEditor from './hooks/useEditor.js'
 import useExplorer from './hooks/useExplorer.js'
@@ -89,16 +89,8 @@ export function App({ initialPath }: AppProps) {
     }
   }, [file.filePath, editor.dispatch])
 
-  const scrollPendingRef = useRef(0)
-  const scrollTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null)
-
   const handleScrollPreview = useCallback((delta: number) => {
-    scrollPendingRef.current += delta
-    if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current)
-    scrollTimerRef.current = setTimeout(() => {
-      setPreviewScrollOffset(o => Math.max(0, o + scrollPendingRef.current))
-      scrollPendingRef.current = 0
-    }, 50)
+    setPreviewScrollOffset(o => Math.max(0, o + delta))
   }, [])
 
   const isTooNarrow = termWidth < 60

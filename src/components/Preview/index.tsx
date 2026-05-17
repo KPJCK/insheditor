@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Box, Text, useInput, useWindowSize } from 'ink'
 import { mocha } from '../../theme/mocha.js'
 import { renderMarkdownLines } from '../../renderers/markdown.js'
@@ -5,23 +6,6 @@ import { renderJsonLines } from '../../renderers/json-tree.js'
 import { effectiveRows } from '../../utils/visibleLength.js'
 import { buildScrollbar } from '../../utils/scrollbar.js'
 import type { PreviewProps } from './types.js'
-
-function sliceByRows(lines: string[], offset: number, maxRows: number, width: number): string[] {
-  const result: string[] = []
-  let rowsSkipped = 0
-  let rowsUsed = 0
-  for (const line of lines) {
-    const rows = effectiveRows(line, width)
-    if (rowsSkipped < offset) {
-      rowsSkipped += rows
-      continue
-    }
-    if (rowsUsed + rows > maxRows) break
-    result.push(line)
-    rowsUsed += rows
-  }
-  return result
-}
 
 /**
  * Preview renders a scrollable line-based view of the current file.
@@ -43,18 +27,37 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
 
   const contentWidth = Math.max(1, columns - 4)  // subtract borders + padding
 
-  let lines: string[] = []
-  if (fileType === 'markdown') {
-    lines = renderMarkdownLines(content, contentWidth)
-  } else if (fileType === 'json') {
-    lines = renderJsonLines(content)
-  }
+  const lines = useMemo(() => {
+    if (fileType === 'markdown') return renderMarkdownLines(content, contentWidth)
+    if (fileType === 'json') return renderJsonLines(content)
+    return []
+  }, [content, fileType, contentWidth])
+
+  const rowHeights = useMemo(
+    () => lines.map(line => effectiveRows(line, contentWidth)),
+    [lines, contentWidth]
+  )
 
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
-  const totalLines = lines.length
-  const visibleLines = sliceByRows(lines, scrollOffset, visibleRows, contentWidth)
-  const scrollbar = buildScrollbar(totalLines, scrollOffset, visibleRows)
+  const visibleLines = useMemo(() => {
+    const result: string[] = []
+    let skipped = 0
+    let used = 0
+    for (let i = 0; i < lines.length; i++) {
+      const h = rowHeights[i] ?? 1
+      if (skipped < scrollOffset) { skipped += h; continue }
+      if (used + h > visibleRows) break
+      result.push(lines[i]!)
+      used += h
+    }
+    return result
+  }, [lines, rowHeights, scrollOffset, visibleRows])
+
+  const scrollbar = useMemo(
+    () => buildScrollbar(lines.length, scrollOffset, visibleRows),
+    [lines.length, scrollOffset, visibleRows]
+  )
 
   return (
     <Box
