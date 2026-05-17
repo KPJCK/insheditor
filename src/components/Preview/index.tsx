@@ -9,10 +9,8 @@ import type { PreviewProps } from './types.js'
  * Markdown and JSON get syntax-colored output; other types show a placeholder.
  * When isActive, arrow keys and Page Up/Down scroll the content.
  */
-function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, focusMode, onToggleFocusMode, onNextPanel }: PreviewProps) {
+function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, focusMode, visibleRows, onToggleFocusMode, onNextPanel }: PreviewProps) {
   const { columns } = useWindowSize()
-  const { rows } = useWindowSize()
-  const visibleRows = rows - 4  // same calculation as App
 
   useInput((input, key) => {
     if (key.ctrl && input === 'w') { onToggleFocusMode(); return }
@@ -43,6 +41,7 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
       flexDirection="column"
       borderStyle="round"
       borderColor={isActive ? mocha.mauve : mocha.overlay0}
+      overflow="hidden"
     >
       {fileType === 'unknown' ? (
         <Box flexDirection="column" paddingX={1} paddingY={1}>
@@ -52,7 +51,7 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
       ) : (
         <Box flexDirection="column" paddingX={1}>
           {visibleLines.map((line, i) => (
-            <Text key={scrollOffset + i}>{line}</Text>
+            <Text key={scrollOffset + i} wrap="truncate">{line}</Text>
           ))}
         </Box>
       )}

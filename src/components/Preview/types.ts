@@ -8,6 +8,7 @@ export interface PreviewProps {
   scrollOffset: number
   focusMode: boolean
   onScrollPreview?: (delta: number) => void
+  visibleRows: number
   onToggleFocusMode: () => void
   onNextPanel: () => void
 }

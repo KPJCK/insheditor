@@ -102,7 +102,7 @@ export function App({ initialPath }: AppProps) {
           </Box>
         </Box>
       ) : (
-        <Box flexGrow={1} flexDirection="row">
+        <Box flexGrow={1} flexDirection="row" overflow="hidden">
           {explorer.explorerOpen && (
             <Explorer
               {...explorer}
@@ -140,6 +140,7 @@ export function App({ initialPath }: AppProps) {
             isActive={focus === 'preview'}
             scrollOffset={previewScrollOffset}
             focusMode={focusMode}
+            visibleRows={visibleRows}
             onScrollPreview={(delta) => setPreviewScrollOffset(o => Math.max(0, o + delta))}
             onToggleFocusMode={handleToggleFocusMode}
             onNextPanel={handleNextPanel}
