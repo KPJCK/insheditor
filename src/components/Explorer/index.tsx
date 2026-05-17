@@ -15,7 +15,7 @@ function Explorer({
   promptMode, promptValue,
   moveUp, moveDown, expandOrOpen, collapse, toggleFolder,
   beginNew, beginRename, confirmDelete, setPromptValue, confirmPrompt, cancelPrompt,
-  onOpenFile, onDeleteFile, onSwitchFocus,
+  onOpenFile, onDeleteFile, onSwitchFocus, onResizeExplorer,
 }: ExplorerProps) {
   useInput((input, key) => {
     if (promptMode !== 'none') {
@@ -34,6 +34,8 @@ function Explorer({
       return
     }
     if (key.leftArrow) { collapse(); return }
+    if (input === '[') { onResizeExplorer(-2); return }
+    if (input === ']') { onResizeExplorer(2); return }
     if (input === ' ') { toggleFolder(); return }
     if (input === 'n') { beginNew(); return }
     if (input === 'r') { beginRename(); return }

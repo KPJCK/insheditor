@@ -12,7 +12,7 @@ import type { EditorProps } from './types.js'
 function Editor({
   lines, cursor, scrollOffset, dispatch, handleCopy, handlePaste,
   isActive, fileType, visibleRows,
-  onSave, onQuit, onToggleExplorer, onSwitchFocus, onResizeExplorer,
+  onSave, onQuit, onToggleExplorer, onSwitchFocus,
 }: EditorProps) {
   useInput((input, key) => {
     if (key.ctrl) {
@@ -24,14 +24,20 @@ function Editor({
       if (input === 'y') { dispatch({ type: 'REDO' }); return }
       if (input === 'c') { handleCopy(); return }
       if (input === 'v') { handlePaste(); return }
-      if (key.leftArrow) { onResizeExplorer(-2); return }
-      if (key.rightArrow) { onResizeExplorer(2); return }
       return
     }
     if (key.upArrow) { dispatch({ type: 'MOVE', dir: 'up' }); return }
     if (key.downArrow) { dispatch({ type: 'MOVE', dir: 'down' }); return }
     if (key.leftArrow) { dispatch({ type: 'MOVE', dir: 'left' }); return }
     if (key.rightArrow) { dispatch({ type: 'MOVE', dir: 'right' }); return }
+    if (key.pageUp) {
+      for (let i = 0; i < visibleRows; i++) dispatch({ type: 'MOVE', dir: 'up' })
+      return
+    }
+    if (key.pageDown) {
+      for (let i = 0; i < visibleRows; i++) dispatch({ type: 'MOVE', dir: 'down' })
+      return
+    }
     if (key.return) { dispatch({ type: 'NEWLINE' }); return }
     if (key.backspace || key.delete) { dispatch({ type: 'DELETE_BACK' }); return }
     if (key.tab) { dispatch({ type: 'TAB' }); return }

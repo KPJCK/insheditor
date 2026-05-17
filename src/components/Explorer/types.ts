@@ -6,4 +6,5 @@ export interface ExplorerProps extends UseExplorerReturn {
   onOpenFile: (path: string) => void
   onDeleteFile: (path: string) => void
   onSwitchFocus: () => void
+  onResizeExplorer: (delta: number) => void
 }

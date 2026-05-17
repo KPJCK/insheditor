@@ -18,5 +18,4 @@ export interface EditorProps {
   onQuit: () => void
   onToggleExplorer: () => void
   onSwitchFocus: () => void
-  onResizeExplorer: (delta: number) => void
 }
