@@ -18,7 +18,7 @@ import type { AppProps } from './app.types.js'
 export function App({ initialPath }: AppProps) {
   const { columns: termWidth, rows: termHeight } = useWindowSize()
   const middleHeight = termHeight - 2  // subtract TopBar + BottomBar
-  const previewPanelRows = Math.floor(middleHeight * 2 / 5)
+  const previewPanelRows = Math.floor(middleHeight / 2)
   const editorPanelRows  = middleHeight - previewPanelRows
   const previewVisibleRows = Math.max(1, previewPanelRows - 2)  // subtract top+bottom border
   const editorVisibleRows  = Math.max(1, editorPanelRows  - 2)
@@ -143,6 +143,7 @@ export function App({ initialPath }: AppProps) {
               onScrollPreview={handleScrollPreview}
               onToggleFocusMode={handleToggleFocusMode}
               onNextPanel={handleNextPanel}
+              flexGrow={1}
             />
             <Editor
               lines={editor.lines}
@@ -161,6 +162,7 @@ export function App({ initialPath }: AppProps) {
               onToggleFocusMode={handleToggleFocusMode}
               onNextPanel={handleNextPanel}
               focusMode={focusMode}
+              flexGrow={1}
             />
           </Box>
         </Box>
