@@ -3,6 +3,7 @@ import { Box, Text } from 'ink'
 import { marked, type Token, type Tokens } from 'marked'
 import { mocha } from '../theme/mocha.js'
 import { gradient } from '../theme/gradient.js'
+import { visibleLength } from '../utils/visibleLength.js'
 import type { MarkdownPreviewProps } from './markdown.types.js'
 
 /**
@@ -17,13 +18,22 @@ export function renderMarkdownLines(content: string, width: number): string[] {
     switch (token.type) {
       case 'heading': {
         const t = token as Tokens.Heading
-        lines.push('')
         if (t.depth === 1) {
-          lines.push(`\x1b[1m${gradient(t.text, mocha.mauve, mocha.blue)}\x1b[0m`)
+          const title = gradient(t.text, mocha.mauve, mocha.blue)
+          const underline = '═'.repeat(Math.min(visibleLength(t.text) + 2, width - 2))
+          lines.push('')  // blank before
+          lines.push(`\x1b[1m${title}\x1b[0m`)
+          lines.push(`\x1b[38;2;245;224;220m${underline}\x1b[0m`)  // rosewater
+          lines.push('')  // blank after
         } else if (t.depth === 2) {
-          lines.push(`\x1b[1m${gradient(t.text, mocha.blue, mocha.sapphire)}\x1b[0m`)
+          const underline = '─'.repeat(Math.min(t.text.length + 2, width - 2))
+          lines.push('')
+          lines.push(`\x1b[1m\x1b[38;2;137;180;250m${t.text}\x1b[0m`)  // bold blue
+          lines.push(`\x1b[38;2;108;112;134m${underline}\x1b[0m`)  // overlay0
+          lines.push('')
         } else {
-          lines.push(`\x1b[1m\x1b[38;2;116;199;236m${t.text}\x1b[0m`)
+          lines.push(`\x1b[1m\x1b[38;2;116;199;236m${t.text}\x1b[0m`)  // bold sapphire
+          lines.push('')
         }
         break
       }
@@ -42,26 +52,43 @@ export function renderMarkdownLines(content: string, width: number): string[] {
             lines.push(`\x1b[38;2;166;227;161m● \x1b[0m${renderInline(item.text)}`)
           }
         })
+        lines.push('')
         break
       }
       case 'blockquote': {
         const t = token as Tokens.Blockquote
-        for (const part of t.text.split('\n')) {
-          lines.push(`\x1b[38;2;203;166;247m▌ \x1b[0m${part}`)
+        const border = '\x1b[38;2;180;190;254m┃ \x1b[0m'   // lavender
+        const text   = '\x1b[38;2;186;194;222m'              // subtext1
+        const rst    = '\x1b[0m'
+        for (const bLine of t.text.split('\n')) {
+          lines.push(`${border}${text}${bLine}${rst}`)
         }
+        lines.push('')
         break
       }
       case 'code': {
         const t = token as Tokens.Code
+        const lang = t.lang ? ` ${t.lang} ` : ''
+        const frameWidth = width - 2
+        const topBar = lang
+          ? `╭─${lang}${'─'.repeat(Math.max(0, frameWidth - lang.length - 2))}╮`
+          : `╭${'─'.repeat(frameWidth)}╮`
+        const botBar = `╰${'─'.repeat(frameWidth)}╯`
+        const dim = '\x1b[38;2;108;112;134m'   // overlay0
+        const teal = '\x1b[38;2;148;226;213m'  // teal
+        const bg   = '\x1b[48;2;49;50;68m'     // surface0 bg
+        const rst  = '\x1b[0m'
         lines.push('')
+        lines.push(`${dim}${topBar}${rst}`)
         for (const codeLine of t.text.split('\n')) {
-          lines.push(`\x1b[38;2;148;226;213m\x1b[48;2;49;50;68m${codeLine}\x1b[0m`)
+          lines.push(`${dim}│${rst} ${teal}${bg}${codeLine}${rst}`)
         }
+        lines.push(`${dim}${botBar}${rst}`)
         lines.push('')
         break
       }
       case 'hr': {
-        lines.push(`\x1b[38;2;108;112;134m${'─'.repeat(Math.max(4, width - 4))}\x1b[0m`)
+        lines.push(`\x1b[38;2;205;214;244m${'━'.repeat(Math.max(4, width - 4))}\x1b[0m`)
         break
       }
       case 'space': {
@@ -81,7 +108,7 @@ function renderInline(text: string): string {
     .replace(/<[^>]+>/g, '')
     .replace(/\*\*(.+?)\*\*/g, `\x1b[1m\x1b[38;2;245;224;220m$1\x1b[0m`)
     .replace(/\*(.+?)\*/g, `\x1b[3m\x1b[38;2;243;139;168m$1\x1b[0m`)
-    .replace(/`(.+?)`/g, `\x1b[38;2;148;226;213m$1\x1b[0m`)
+    .replace(/`(.+?)`/g, `\x1b[38;2;148;226;213m\x1b[48;2;49;50;68m$1\x1b[0m`)
     .replace(/\[(.+?)\]\(.+?\)/g, `\x1b[4m\x1b[38;2;137;180;250m$1\x1b[0m`)
 }
 
@@ -136,7 +163,7 @@ function renderToken(token: Token, key: number): ReactNode {
       )
     }
     case 'hr':
-      return <Text key={key} color={mocha.overlay0}>{'─'.repeat(40)}</Text>
+      return <Text key={key} color={mocha.overlay0}>{'━'.repeat(40)}</Text>
     case 'space':
       return <Text key={key}>{' '}</Text>
     default:
