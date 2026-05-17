@@ -1,9 +1,11 @@
 import { highlight } from 'cli-highlight'
-import chalk from 'chalk'
+import { Chalk } from 'chalk'
 
-// Force truecolor output — chalk auto-detects level from the TTY but insheditor
-// always renders to a real terminal via Ink, so ANSI codes are always wanted.
-chalk.level = 3
+// Create a scoped chalk instance with truecolor forced — chalk auto-detects level
+// from the TTY but insheditor always renders to a real terminal via Ink, so ANSI
+// codes are always wanted. Using new Chalk({ level: 3 }) avoids mutating the
+// global chalk instance at import time.
+const chalk = new Chalk({ level: 3 })
 
 const theme = {
   keyword:            chalk.hex('#cba6f7'),  // mauve
