@@ -4,49 +4,59 @@ import { mocha } from '../theme/mocha.js'
 import type { JsonValue, JsonPreviewProps } from './json-tree.types.js'
 
 // ANSI color constants for renderJsonLines
-const C_KEY    = '\x1b[38;2;137;180;250m'  // blue
-const C_STR    = '\x1b[38;2;166;227;161m'  // green
-const C_NUM    = '\x1b[38;2;250;179;135m'  // peach
-const C_BOOL   = '\x1b[38;2;203;166;247m'  // mauve
-const C_NULL   = '\x1b[38;2;243;139;168m'  // red
-const C_BRACE  = '\x1b[38;2;186;194;222m'  // subtext1
-const C_RESET  = '\x1b[0m'
+const C_KEY     = '\x1b[38;2;137;180;250m'  // blue
+const C_STR     = '\x1b[38;2;166;227;161m'  // green
+const C_NUM     = '\x1b[38;2;250;179;135m'  // peach
+const C_BOOL    = '\x1b[38;2;203;166;247m'  // mauve
+const C_NULL    = '\x1b[38;2;243;139;168m'  // red
+const SAPPHIRE  = '\x1b[38;2;116;199;236m'  // #74c7ec
+const C_RESET   = '\x1b[0m'
 
-function renderJsonValue(value: JsonValue, depth: number, lines: string[], label?: string): void {
+function renderJsonValue(value: JsonValue, depth: number, lines: string[], label?: string, isLast = true): void {
   const indent = '  '.repeat(depth)
   const labelStr = label !== undefined ? `${C_KEY}"${label}": ${C_RESET}` : ''
+  const comma = isLast ? '' : ','
 
   if (value === null) {
-    lines.push(`${indent}${labelStr}${C_NULL}null${C_RESET}`)
+    lines.push(`${indent}${labelStr}${C_NULL}null${C_RESET}${comma}`)
     return
   }
   if (typeof value === 'boolean') {
-    lines.push(`${indent}${labelStr}${C_BOOL}${String(value)}${C_RESET}`)
+    lines.push(`${indent}${labelStr}${C_BOOL}${String(value)}${C_RESET}${comma}`)
     return
   }
   if (typeof value === 'number') {
-    lines.push(`${indent}${labelStr}${C_NUM}${value}${C_RESET}`)
+    lines.push(`${indent}${labelStr}${C_NUM}${value}${C_RESET}${comma}`)
     return
   }
   if (typeof value === 'string') {
-    lines.push(`${indent}${labelStr}${C_STR}"${value}"${C_RESET}`)
+    lines.push(`${indent}${labelStr}${C_STR}"${value}"${C_RESET}${comma}`)
     return
   }
   if (Array.isArray(value)) {
-    lines.push(`${indent}${labelStr}${C_BRACE}[${C_RESET}`)
-    for (const item of value) {
-      renderJsonValue(item, depth + 1, lines)
+    if (value.length === 0) {
+      lines.push(`${indent}${labelStr}${SAPPHIRE}[]${C_RESET}${comma}`)
+      return
     }
-    lines.push(`${indent}${C_BRACE}]${C_RESET}`)
+    lines.push(`${indent}${labelStr}${SAPPHIRE}[${C_RESET}`)
+    for (let i = 0; i < value.length; i++) {
+      renderJsonValue(value[i], depth + 1, lines, undefined, i === value.length - 1)
+    }
+    lines.push(`${indent}${SAPPHIRE}]${C_RESET}${comma}`)
     return
   }
   // object
   const entries = Object.entries(value as Record<string, JsonValue>)
-  lines.push(`${indent}${labelStr}${C_BRACE}{${C_RESET}`)
-  for (const [k, v] of entries) {
-    renderJsonValue(v, depth + 1, lines, k)
+  if (entries.length === 0) {
+    lines.push(`${indent}${labelStr}${SAPPHIRE}{}${C_RESET}${comma}`)
+    return
   }
-  lines.push(`${indent}${C_BRACE}}${C_RESET}`)
+  lines.push(`${indent}${labelStr}${SAPPHIRE}{${C_RESET}`)
+  for (let i = 0; i < entries.length; i++) {
+    const [k, v] = entries[i]
+    renderJsonValue(v, depth + 1, lines, k, i === entries.length - 1)
+  }
+  lines.push(`${indent}${SAPPHIRE}}${C_RESET}${comma}`)
 }
 
 /**
@@ -93,11 +103,11 @@ function JsonNode({ value, depth = 0, label }: JsonNodeProps): ReactElement {
   if (Array.isArray(value)) {
     return (
       <Box flexDirection="column">
-        <Text>{indent}{labelEl}<Text color={mocha.subtext1}>{'['}</Text></Text>
+        <Text>{indent}{labelEl}<Text color={mocha.sapphire}>{'['}</Text></Text>
         {value.map((item, i) => (
           <JsonNode key={i} value={item} depth={depth + 1} label={String(i)} />
         ))}
-        <Text>{indent}<Text color={mocha.subtext1}>{']'}</Text></Text>
+        <Text>{indent}<Text color={mocha.sapphire}>{']'}</Text></Text>
       </Box>
     )
   }
@@ -105,11 +115,11 @@ function JsonNode({ value, depth = 0, label }: JsonNodeProps): ReactElement {
   const entries = Object.entries(value as Record<string, JsonValue>)
   return (
     <Box flexDirection="column">
-      <Text>{indent}{labelEl}<Text color={mocha.subtext1}>{'{'}</Text></Text>
+      <Text>{indent}{labelEl}<Text color={mocha.sapphire}>{'{'}</Text></Text>
       {entries.map(([k, v]) => (
         <JsonNode key={k} value={v} depth={depth + 1} label={k} />
       ))}
-      <Text>{indent}<Text color={mocha.subtext1}>{'}'}</Text></Text>
+      <Text>{indent}<Text color={mocha.sapphire}>{'}'}</Text></Text>
     </Box>
   )
 }
