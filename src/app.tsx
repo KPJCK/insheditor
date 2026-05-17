@@ -58,7 +58,11 @@ export function App({ initialPath }: AppProps) {
   }, [explorer.explorerOpen, explorer.closeExplorer, explorer.openExplorer])
 
   const handleToggleFocusMode = useCallback(() => {
-    setFocusMode(m => !m)
+    setFocusMode(m => {
+      const next = !m
+      if (!next) setFocus('editor')
+      return next
+    })
   }, [])
 
   const handleNextPanel = useCallback(() => {
@@ -73,7 +77,6 @@ export function App({ initialPath }: AppProps) {
     const lines = file.openFile(path)
     editor.dispatch({ type: 'SET_LINES', lines })
     setPreviewScrollOffset(0)
-    setFocus('editor')
   }, [file.openFile, editor.dispatch])
 
   const handleDeleteFile = useCallback((path: string) => {
