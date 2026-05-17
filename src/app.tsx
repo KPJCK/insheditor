@@ -63,7 +63,7 @@ export function App({ initialPath }: AppProps) {
       explorer.openExplorer()
       setFocus('explorer')
     }
-  }, [explorer, focus, editorOpen])
+  }, [explorer.explorerOpen, explorer.closeExplorer, explorer.openExplorer, focus, editorOpen])
 
   const handleToggleEditor = useCallback(() => {
     setEditorOpen(open => {
@@ -129,14 +129,17 @@ export function App({ initialPath }: AppProps) {
     if (input === 'e') { handleToggleExplorer(); return }
     if (input === 'r') {
       if (focus === 'explorer' && !editorOpen) {
+        // Only open the editor when a file is actually selected (not a dir or empty explorer)
         const entry = explorer.visibleEntries[explorer.selectedIndex]
         if (entry && !entry.isDir) {
           const lines = file.openFile(entry.path)
           editor.dispatch({ type: 'SET_LINES', lines })
           setPreviewScrollOffset(0)
+          handleToggleEditor()
         }
+      } else {
+        handleToggleEditor()
       }
-      handleToggleEditor()
       return
     }
     if (input === 'w') { handleToggleFocusMode(); return }
@@ -185,7 +188,6 @@ export function App({ initialPath }: AppProps) {
               onScrollPreview={handleScrollPreview}
               onNextPanel={handleNextPanel}
               availableWidth={availableWidth}
-              flexGrow={1}
             />
             {editorOpen && (
               <Editor
@@ -202,7 +204,6 @@ export function App({ initialPath }: AppProps) {
                 onToggleFocusMode={handleToggleFocusMode}
                 onNextPanel={handleNextPanel}
                 focusMode={focusMode}
-                flexGrow={1}
               />
             )}
           </Box>
