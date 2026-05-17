@@ -1,6 +1,32 @@
+import React from 'react'
+import type { ReactNode } from 'react'
 import { Box, Text } from 'ink'
 import { mocha } from '../../theme/mocha.js'
 import type { BottomBarProps } from './types.js'
+
+function KeyBadge({ label }: { label: string }) {
+  return (
+    <>
+      <Text color={mocha.overlay0}>[</Text>
+      <Text backgroundColor={mocha.surface1} color={mocha.text} bold> {label} </Text>
+      <Text color={mocha.overlay0}>]</Text>
+    </>
+  )
+}
+
+function Hint({ keys, action }: { keys: string[]; action: string }): ReactNode {
+  return (
+    <>
+      {keys.map((k, i) => (
+        <React.Fragment key={k}>
+          {i > 0 && <Text color={mocha.overlay0}>+</Text>}
+          <KeyBadge label={k} />
+        </React.Fragment>
+      ))}
+      <Text color={mocha.subtext1}> {action}  </Text>
+    </>
+  )
+}
 
 /**
  * BottomBar shows context-sensitive keyboard shortcut hints.
@@ -11,13 +37,48 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: Bot
   const modeLabel = focusMode ? '[PANELS]' : '[EDIT]'
   const modeColor = focusMode ? mocha.mauve : mocha.green
 
-  const hints = focusMode
-    ? 'Tab next panel · Ctrl+W exit panels · [ ] resize explorer'
-    : focus === 'explorer'
-      ? '[ ] resize · Enter open · n new · r rename · d delete · Space toggle · Ctrl+W panels'
-      : focus === 'preview'
-        ? '↑↓/PgUp/PgDn scroll · Ctrl+W panels'
-        : `Ctrl+S save · Ctrl+Q quit · Ctrl+E explorer · Ctrl+W panels`
+  let hintsJsx: ReactNode
+  if (focusMode) {
+    hintsJsx = (
+      <Box flexDirection="row">
+        <Hint keys={['Tab']} action="next panel" />
+        <Hint keys={['Ctrl', 'W']} action="exit panels" />
+        <Hint keys={['[']} action="shrink" />
+        <Hint keys={[']']} action="grow" />
+      </Box>
+    )
+  } else if (focus === 'editor') {
+    hintsJsx = (
+      <Box flexDirection="row">
+        <Hint keys={['Ctrl', 'S']} action="save" />
+        <Hint keys={['Ctrl', 'Q']} action="quit" />
+        <Hint keys={['Ctrl', 'E']} action="explorer" />
+        <Hint keys={['Ctrl', 'W']} action="panels" />
+      </Box>
+    )
+  } else if (focus === 'explorer') {
+    hintsJsx = (
+      <Box flexDirection="row">
+        <Hint keys={['[']} action="shrink" />
+        <Hint keys={[']']} action="grow" />
+        <Hint keys={['↑↓']} action="navigate" />
+        <Hint keys={['Enter']} action="open" />
+        <Hint keys={['n']} action="new" />
+        <Hint keys={['r']} action="rename" />
+        <Hint keys={['d']} action="delete" />
+        <Hint keys={['Ctrl', 'W']} action="panels" />
+      </Box>
+    )
+  } else {
+    // preview
+    hintsJsx = (
+      <Box flexDirection="row">
+        <Hint keys={['↑↓']} action="scroll" />
+        <Hint keys={['PgUp/Dn']} action="half-page" />
+        <Hint keys={['Ctrl', 'W']} action="panels" />
+      </Box>
+    )
+  }
 
   return (
     <Box flexDirection="column">
@@ -29,7 +90,8 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: Bot
       <Box backgroundColor={mocha.surface0}>
         <Text> </Text>
         <Text bold color={modeColor}>{modeLabel}</Text>
-        <Text color={mocha.overlay0}> {hints} </Text>
+        <Text color={mocha.overlay0}> </Text>
+        {hintsJsx}
       </Box>
     </Box>
   )
