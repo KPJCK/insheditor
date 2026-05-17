@@ -5,4 +5,6 @@ export interface PreviewProps {
   fileType: FileType
   filePath: string | null
   isActive: boolean
+  scrollOffset: number
+  onScrollPreview?: (delta: number) => void
 }

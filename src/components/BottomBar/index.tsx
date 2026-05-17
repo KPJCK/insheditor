@@ -17,8 +17,10 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending }: BottomBarProps
 
   const hints =
     focus === 'explorer'
-      ? 'Ctrl+W editor · ↑↓ navigate · Enter open · n new · r rename · d delete · Space toggle'
-      : `Ctrl+S save · Ctrl+Q quit · Ctrl+E ${explorerOpen ? 'hide' : 'show'} explorer · Ctrl+W focus explorer · Ctrl+←/→ resize`
+      ? 'Ctrl+W switch focus · ↑↓ navigate · Enter open · n new · r rename · d delete · Space toggle · [ ] resize'
+      : focus === 'preview'
+      ? '↑↓/PgUp/PgDn scroll · Ctrl+W switch focus'
+      : `Ctrl+S save · Ctrl+Q quit · Ctrl+E ${explorerOpen ? 'hide' : 'show'} explorer · Ctrl+W switch focus`
 
   return (
     <Box backgroundColor={mocha.surface0}>
