@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Box, Text, useStdout } from 'ink'
 import useEditor from './hooks/useEditor.js'
 import useExplorer from './hooks/useExplorer.js'
@@ -9,8 +9,7 @@ import Editor from './components/Editor/index.js'
 import Preview from './components/Preview/index.js'
 import Explorer from './components/Explorer/index.js'
 import { mocha } from './theme/mocha.js'
-
-interface AppProps { initialPath: string | null }
+import type { AppProps } from './app.types.js'
 
 /**
  * App is the root component that composes all hooks and panels.
@@ -33,13 +32,13 @@ export function App({ initialPath }: AppProps) {
       const lines = file.openFile(initialPath)
       editor.dispatch({ type: 'SET_LINES', lines })
     }
-  }, [])
+  }, [initialPath]) // file.openFile and editor.dispatch are stable (useCallback/useReducer)
 
   const handleSave = useCallback(() => {
     if (!file.filePath) return
     const ok = file.saveFile(file.filePath, editor.lines)
     if (ok) editor.dispatch({ type: 'MARK_CLEAN' })
-  }, [file, editor])
+  }, [file.filePath, file.saveFile, editor.lines, editor.dispatch])
 
   const handleQuit = useCallback(() => {
     if (!editor.isDirty) { process.exit(0) }
@@ -55,7 +54,7 @@ export function App({ initialPath }: AppProps) {
     } else {
       explorer.openExplorer()
     }
-  }, [explorer])
+  }, [explorer.explorerOpen, explorer.closeExplorer, explorer.openExplorer])
 
   const handleSwitchFocus = useCallback(() => {
     if (!explorer.explorerOpen) return
@@ -66,17 +65,13 @@ export function App({ initialPath }: AppProps) {
     const lines = file.openFile(path)
     editor.dispatch({ type: 'SET_LINES', lines })
     setFocus('editor')
-  }, [file, editor])
+  }, [file.openFile, editor.dispatch])
 
   const handleDeleteFile = useCallback((path: string) => {
     if (file.filePath === path) {
       editor.dispatch({ type: 'SET_LINES', lines: [''] })
     }
-  }, [file.filePath, editor])
-
-  const handleResizeExplorer = useCallback((delta: number) => {
-    explorer.resizeExplorer(delta)
-  }, [explorer])
+  }, [file.filePath, editor.dispatch])
 
   const isTooNarrow = termWidth < 60
 
@@ -121,7 +116,7 @@ export function App({ initialPath }: AppProps) {
             onQuit={handleQuit}
             onToggleExplorer={handleToggleExplorer}
             onSwitchFocus={handleSwitchFocus}
-            onResizeExplorer={handleResizeExplorer}
+            onResizeExplorer={explorer.resizeExplorer}
           />
           <Preview
             content={editor.lines.join('\n')}
