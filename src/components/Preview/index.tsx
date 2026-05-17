@@ -11,7 +11,7 @@ import type { PreviewProps } from './types.js'
  * Markdown and JSON get syntax-colored output; other types show a placeholder.
  * When isActive, arrow keys and Page Up/Down scroll the content.
  */
-function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, focusMode, visibleRows, onToggleFocusMode, onNextPanel, availableWidth }: PreviewProps) {
+function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, visibleRows, onNextPanel, availableWidth }: PreviewProps) {
   const scrollBy = (delta: number) => {
     const maxOffset = Math.max(0, lines.length - visibleRows)
     const target    = Math.max(0, Math.min(scrollOffset + delta, maxOffset))
@@ -20,7 +20,6 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
   }
 
   useInput((input, key) => {
-    if (key.ctrl && input === 'w') { onToggleFocusMode(); return }
     if (key.tab) { onNextPanel(); return }
     if (key.upArrow) { scrollBy(-1); return }
     if (key.downArrow) { scrollBy(1); return }

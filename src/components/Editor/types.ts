@@ -14,9 +14,6 @@ export interface EditorProps {
   isActive: boolean
   fileType: FileType
   visibleRows: number
-  onSave: () => void
-  onQuit: () => void
-  onToggleExplorer: () => void
   onToggleFocusMode: () => void
   onNextPanel: () => void
   focusMode: boolean

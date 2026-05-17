@@ -33,7 +33,7 @@ function Hint({ keys, action }: { keys: string[]; action: string }): ReactNode {
  * Always shows shortcuts; shows an unsaved-changes warning above them when quitPending is true.
  * Displays [PANELS] mode label when focusMode is on, [EDIT] otherwise.
  */
-function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: BottomBarProps) {
+function BottomBar({ focus, explorerOpen, editorOpen, isDirty, quitPending, focusMode }: BottomBarProps) {
   const modeLabel = focusMode ? '[PANELS]' : '[EDIT]'
   const modeColor = focusMode ? mocha.mauve : mocha.green
 
@@ -43,8 +43,8 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: Bot
       <Box flexDirection="row">
         <Hint keys={['Tab']} action="next panel" />
         <Hint keys={['Ctrl', 'W']} action="exit panels" />
-        <Hint keys={['[']} action="shrink" />
-        <Hint keys={[']']} action="grow" />
+        <Hint keys={['Ctrl', 'R']} action={editorOpen ? 'close editor' : 'open editor'} />
+        <Hint keys={['Ctrl', 'E']} action="explorer" />
       </Box>
     )
   } else if (focus === 'editor') {
@@ -52,6 +52,7 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: Bot
       <Box flexDirection="row">
         <Hint keys={['Ctrl', 'S']} action="save" />
         <Hint keys={['Ctrl', 'Q']} action="quit" />
+        <Hint keys={['Ctrl', 'R']} action="close editor" />
         <Hint keys={['Ctrl', 'E']} action="explorer" />
         <Hint keys={['Ctrl', 'W']} action="panels" />
       </Box>
@@ -66,6 +67,7 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: Bot
         <Hint keys={['n']} action="new" />
         <Hint keys={['r']} action="rename" />
         <Hint keys={['d']} action="delete" />
+        <Hint keys={['Ctrl', 'R']} action="open editor" />
         <Hint keys={['Ctrl', 'W']} action="panels" />
       </Box>
     )
@@ -74,7 +76,9 @@ function BottomBar({ focus, explorerOpen, isDirty, quitPending, focusMode }: Bot
     hintsJsx = (
       <Box flexDirection="row">
         <Hint keys={['↑↓']} action="scroll" />
-        <Hint keys={['PgUp/Dn']} action="half-page" />
+        <Hint keys={['PgUp/Dn']} action="page" />
+        <Hint keys={['Ctrl', 'R']} action={editorOpen ? 'close editor' : 'open editor'} />
+        <Hint keys={['Ctrl', 'E']} action="explorer" />
         <Hint keys={['Ctrl', 'W']} action="panels" />
       </Box>
     )

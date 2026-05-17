@@ -13,14 +13,10 @@ import type { EditorProps } from './types.js'
 function Editor({
   lines, cursor, scrollOffset, dispatch, handleCopy, handlePaste,
   isActive, fileType, visibleRows,
-  onSave, onQuit, onToggleExplorer, onToggleFocusMode, onNextPanel, focusMode,
+  onToggleFocusMode, onNextPanel, focusMode,
 }: EditorProps) {
   useInput((input, key) => {
     if (key.ctrl) {
-      if (input === 's') { onSave(); return }
-      if (input === 'q') { onQuit(); return }
-      if (input === 'e') { onToggleExplorer(); return }
-      if (input === 'w') { onToggleFocusMode(); return }
       if (input === 'z') { dispatch({ type: 'UNDO' }); return }
       if (input === 'y') { dispatch({ type: 'REDO' }); return }
       if (input === 'c') { handleCopy(); return }
