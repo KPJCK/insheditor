@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react'
 import { writeFileSync, renameSync, unlinkSync } from 'fs'
 import { join, dirname } from 'path'
-import { FileEntry, buildTree, buildVisibleEntries, moveSelection, toggleExpand } from './explorerOps.js'
+import type { FileEntry } from './explorerOps.types.js'
+import { buildTree, buildVisibleEntries, moveSelection, toggleExpand } from './explorerOps.js'
 import type { UseExplorerReturn } from './useExplorer.types.js'
 
 const useExplorer = (cwd: string): UseExplorerReturn => {
@@ -74,7 +75,8 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
     const entry = buildVisibleEntries(allEntries)[selectedIndex]
     if (!entry) return
     try {
-      Bun.spawnSync(['trash', entry.path])
+      const result = Bun.spawnSync(['trash', entry.path])
+      if (result.exitCode !== 0) throw new Error(`trash exited with code ${result.exitCode}`)
     } catch {
       try { unlinkSync(entry.path) } catch {}
     }
@@ -84,6 +86,7 @@ const useExplorer = (cwd: string): UseExplorerReturn => {
   const confirmPrompt = useCallback((): { openPath?: string } => {
     const entry = buildVisibleEntries(allEntries)[selectedIndex]
     if (promptMode === 'new') {
+      if (!promptValue.trim() || promptValue.includes('/')) return {}
       const dir = entry?.isDir ? entry.path : (entry?.parentPath ?? cwd)
       const newPath = join(dir, promptValue)
       writeFileSync(newPath, '', 'utf-8')
