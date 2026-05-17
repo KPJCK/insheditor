@@ -9,7 +9,7 @@ const main = defineCommand({
     file: { type: 'positional', required: false, description: 'File to open' },
   },
   run({ args }) {
-    render(<App initialPath={args.file ?? null} />)
+    render(<App initialPath={args.file ?? null} />, { alternateScreen: true })
   },
 })
 

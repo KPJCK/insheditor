@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { Box, Text, useStdout } from 'ink'
+import { Box, Text, useWindowSize } from 'ink'
 import useEditor from './hooks/useEditor.js'
 import useExplorer from './hooks/useExplorer.js'
 import useFile from './hooks/useFile.js'
@@ -16,21 +16,21 @@ import type { AppProps } from './app.types.js'
  * Owns global focus state and keyboard-driven navigation between panels.
  */
 export function App({ initialPath }: AppProps) {
-  const { stdout } = useStdout()
-  const termWidth = stdout.columns ?? 80
-  const termHeight = stdout.rows ?? 24
+  const { columns: termWidth, rows: termHeight } = useWindowSize()
   const visibleRows = termHeight - 4
 
   const file = useFile(initialPath)
   const editor = useEditor([''])
   const explorer = useExplorer(process.cwd())
-  const [focus, setFocus] = useState<'editor' | 'explorer'>('editor')
+  const [focus, setFocus] = useState<'editor' | 'explorer' | 'preview'>('editor')
   const [quitPending, setQuitPending] = useState(false)
+  const [previewScrollOffset, setPreviewScrollOffset] = useState(0)
 
   useEffect(() => {
     if (initialPath) {
       const lines = file.openFile(initialPath)
       editor.dispatch({ type: 'SET_LINES', lines })
+      setPreviewScrollOffset(0)
     }
   }, [initialPath]) // file.openFile and editor.dispatch are stable (useCallback/useReducer)
 
@@ -57,13 +57,17 @@ export function App({ initialPath }: AppProps) {
   }, [explorer.explorerOpen, explorer.closeExplorer, explorer.openExplorer])
 
   const handleSwitchFocus = useCallback(() => {
-    if (!explorer.explorerOpen) return
-    setFocus(f => f === 'editor' ? 'explorer' : 'editor')
+    setFocus(f => {
+      if (f === 'editor') return explorer.explorerOpen ? 'explorer' : 'preview'
+      if (f === 'explorer') return 'preview'
+      return 'editor'
+    })
   }, [explorer.explorerOpen])
 
   const handleOpenFile = useCallback((path: string) => {
     const lines = file.openFile(path)
     editor.dispatch({ type: 'SET_LINES', lines })
+    setPreviewScrollOffset(0)
     setFocus('editor')
   }, [file.openFile, editor.dispatch])
 
@@ -99,6 +103,7 @@ export function App({ initialPath }: AppProps) {
               onOpenFile={handleOpenFile}
               onDeleteFile={handleDeleteFile}
               onSwitchFocus={handleSwitchFocus}
+              onResizeExplorer={explorer.resizeExplorer}
             />
           )}
           <Editor
@@ -116,13 +121,14 @@ export function App({ initialPath }: AppProps) {
             onQuit={handleQuit}
             onToggleExplorer={handleToggleExplorer}
             onSwitchFocus={handleSwitchFocus}
-            onResizeExplorer={explorer.resizeExplorer}
           />
           <Preview
             content={editor.lines.join('\n')}
             fileType={file.fileType}
             filePath={file.filePath}
-            isActive={false}
+            isActive={focus === 'preview'}
+            scrollOffset={previewScrollOffset}
+            onScrollPreview={(delta) => setPreviewScrollOffset(o => Math.max(0, o + delta))}
           />
         </Box>
       )}
