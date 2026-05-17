@@ -1,13 +1,142 @@
-import { Box, Text } from 'ink'
+import { useState, useEffect, useCallback } from 'react'
+import { Box, Text, useStdout } from 'ink'
+import useEditor from './hooks/useEditor.js'
+import useExplorer from './hooks/useExplorer.js'
+import useFile from './hooks/useFile.js'
+import TopBar from './components/TopBar/index.js'
+import BottomBar from './components/BottomBar/index.js'
+import Editor from './components/Editor/index.js'
+import Preview from './components/Preview/index.js'
+import Explorer from './components/Explorer/index.js'
+import { mocha } from './theme/mocha.js'
 
-interface AppProps {
-  initialPath: string | null
-}
+interface AppProps { initialPath: string | null }
 
+/**
+ * App is the root component that composes all hooks and panels.
+ * Owns global focus state and keyboard-driven navigation between panels.
+ */
 export function App({ initialPath }: AppProps) {
+  const { stdout } = useStdout()
+  const termWidth = stdout.columns ?? 80
+  const termHeight = stdout.rows ?? 24
+  const visibleRows = termHeight - 4
+
+  const file = useFile(initialPath)
+  const editor = useEditor([''])
+  const explorer = useExplorer(process.cwd())
+  const [focus, setFocus] = useState<'editor' | 'explorer'>('editor')
+  const [quitPending, setQuitPending] = useState(false)
+
+  useEffect(() => {
+    if (initialPath) {
+      const lines = file.openFile(initialPath)
+      editor.dispatch({ type: 'SET_LINES', lines })
+    }
+  }, [])
+
+  const handleSave = useCallback(() => {
+    if (!file.filePath) return
+    const ok = file.saveFile(file.filePath, editor.lines)
+    if (ok) editor.dispatch({ type: 'MARK_CLEAN' })
+  }, [file, editor])
+
+  const handleQuit = useCallback(() => {
+    if (!editor.isDirty) { process.exit(0) }
+    if (quitPending) { process.exit(0) }
+    setQuitPending(true)
+    setTimeout(() => setQuitPending(false), 3000)
+  }, [editor.isDirty, quitPending])
+
+  const handleToggleExplorer = useCallback(() => {
+    if (explorer.explorerOpen) {
+      explorer.closeExplorer()
+      setFocus('editor')
+    } else {
+      explorer.openExplorer()
+    }
+  }, [explorer])
+
+  const handleSwitchFocus = useCallback(() => {
+    if (!explorer.explorerOpen) return
+    setFocus(f => f === 'editor' ? 'explorer' : 'editor')
+  }, [explorer.explorerOpen])
+
+  const handleOpenFile = useCallback((path: string) => {
+    const lines = file.openFile(path)
+    editor.dispatch({ type: 'SET_LINES', lines })
+    setFocus('editor')
+  }, [file, editor])
+
+  const handleDeleteFile = useCallback((path: string) => {
+    if (file.filePath === path) {
+      editor.dispatch({ type: 'SET_LINES', lines: [''] })
+    }
+  }, [file.filePath, editor])
+
+  const handleResizeExplorer = useCallback((delta: number) => {
+    explorer.resizeExplorer(delta)
+  }, [explorer])
+
+  const isTooNarrow = termWidth < 60
+
   return (
-    <Box>
-      <Text>insheditor — {initialPath ?? 'no file'}</Text>
+    <Box flexDirection="column" height={termHeight}>
+      <TopBar
+        filePath={file.filePath}
+        isDirty={editor.isDirty}
+        cursor={editor.cursor}
+        termWidth={termWidth}
+      />
+      {isTooNarrow ? (
+        <Box flexGrow={1}>
+          <Box borderStyle="round" borderColor={mocha.peach} flexGrow={1}>
+            <Text color={mocha.peach}>⚠ Terminal too narrow (min 60 cols recommended)</Text>
+          </Box>
+        </Box>
+      ) : (
+        <Box flexGrow={1} flexDirection="row">
+          {explorer.explorerOpen && (
+            <Explorer
+              {...explorer}
+              isActive={focus === 'explorer'}
+              activeFilePath={file.filePath}
+              onOpenFile={handleOpenFile}
+              onDeleteFile={handleDeleteFile}
+              onSwitchFocus={handleSwitchFocus}
+            />
+          )}
+          <Editor
+            lines={editor.lines}
+            cursor={editor.cursor}
+            scrollOffset={editor.scrollOffset}
+            isDirty={editor.isDirty}
+            dispatch={editor.dispatch}
+            handleCopy={editor.handleCopy}
+            handlePaste={editor.handlePaste}
+            isActive={focus === 'editor'}
+            fileType={file.fileType}
+            visibleRows={visibleRows}
+            onSave={handleSave}
+            onQuit={handleQuit}
+            onToggleExplorer={handleToggleExplorer}
+            onSwitchFocus={handleSwitchFocus}
+            onResizeExplorer={handleResizeExplorer}
+          />
+          <Preview
+            content={editor.lines.join('\n')}
+            fileType={file.fileType}
+            filePath={file.filePath}
+            isActive={false}
+          />
+        </Box>
+      )}
+      <BottomBar
+        focus={focus}
+        explorerOpen={explorer.explorerOpen}
+        isDirty={editor.isDirty}
+        quitPending={quitPending}
+      />
     </Box>
   )
 }
