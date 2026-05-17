@@ -7,9 +7,9 @@ import type { BottomBarProps } from './types.js'
 function KeyBadge({ label }: { label: string }) {
   return (
     <>
-      <Text color={mocha.overlay0}>[</Text>
-      <Text backgroundColor={mocha.surface1} color={mocha.text} bold> {label} </Text>
-      <Text color={mocha.overlay0}>]</Text>
+      <Text color={mocha.surface1}>▐</Text>
+      <Text backgroundColor={mocha.surface1} color={mocha.text} bold>{label}</Text>
+      <Text color={mocha.surface1}>▌</Text>
     </>
   )
 }
