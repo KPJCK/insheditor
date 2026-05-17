@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Box, Text, useWindowSize, useInput } from 'ink'
 import useEditor from './hooks/useEditor.js'
 import useExplorer from './hooks/useExplorer.js'
@@ -32,6 +32,7 @@ export function App({ initialPath }: AppProps) {
   const [focusMode, setFocusMode] = useState(false)
   const [quitPending, setQuitPending] = useState(false)
   const [previewScrollOffset, setPreviewScrollOffset] = useState(0)
+  const focusBeforeEditorRef = useRef<'editor' | 'explorer' | 'preview'>('preview')
 
   useEffect(() => {
     if (initialPath) {
@@ -67,11 +68,19 @@ export function App({ initialPath }: AppProps) {
   const handleToggleEditor = useCallback(() => {
     setEditorOpen(open => {
       if (open) {
-        // closing
-        if (focus === 'editor') setFocus(explorer.explorerOpen ? 'explorer' : 'preview')
+        // closing — restore previous focus, falling back if it's no longer visible
+        if (focus === 'editor') {
+          const prev = focusBeforeEditorRef.current
+          if (prev === 'explorer' && !explorer.explorerOpen) {
+            setFocus('preview')
+          } else {
+            setFocus(prev)
+          }
+        }
         return false
       }
-      // opening
+      // opening — remember current focus, then move to editor
+      focusBeforeEditorRef.current = focus
       setFocus('editor')
       return true
     })
