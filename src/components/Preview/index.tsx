@@ -18,8 +18,8 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
     if (!onScrollPreview) return
     if (key.upArrow) { onScrollPreview(-1); return }
     if (key.downArrow) { onScrollPreview(1); return }
-    if (key.pageUp) { onScrollPreview(-visibleRows); return }
-    if (key.pageDown) { onScrollPreview(visibleRows); return }
+    if (key.pageUp) { onScrollPreview(-Math.max(3, Math.floor(visibleRows / 2))); return }
+    if (key.pageDown) { onScrollPreview(Math.max(3, Math.floor(visibleRows / 2))); return }
   }, { isActive })
 
   const previewWidth = Math.floor(columns * 2 / 5) - 4  // ~40% minus borders

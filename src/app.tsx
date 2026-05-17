@@ -89,8 +89,16 @@ export function App({ initialPath }: AppProps) {
     }
   }, [file.filePath, editor.dispatch])
 
+  const scrollPendingRef = useRef(0)
+  const scrollTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   const handleScrollPreview = useCallback((delta: number) => {
-    setPreviewScrollOffset(o => Math.max(0, o + delta))
+    scrollPendingRef.current += delta
+    if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current)
+    scrollTimerRef.current = setTimeout(() => {
+      setPreviewScrollOffset(o => Math.max(0, o + scrollPendingRef.current))
+      scrollPendingRef.current = 0
+    }, 50)
   }, [])
 
   const isTooNarrow = termWidth < 60
