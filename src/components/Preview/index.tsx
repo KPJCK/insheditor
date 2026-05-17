@@ -2,7 +2,25 @@ import { Box, Text, useInput, useWindowSize } from 'ink'
 import { mocha } from '../../theme/mocha.js'
 import { renderMarkdownLines } from '../../renderers/markdown.js'
 import { renderJsonLines } from '../../renderers/json-tree.js'
+import { effectiveRows } from '../../utils/visibleLength.js'
 import type { PreviewProps } from './types.js'
+
+function sliceByRows(lines: string[], offset: number, maxRows: number, width: number): string[] {
+  const result: string[] = []
+  let rowsSkipped = 0
+  let rowsUsed = 0
+  for (const line of lines) {
+    const rows = effectiveRows(line, width)
+    if (rowsSkipped < offset) {
+      rowsSkipped += rows
+      continue
+    }
+    if (rowsUsed + rows > maxRows) break
+    result.push(line)
+    rowsUsed += rows
+  }
+  return result
+}
 
 /**
  * Preview renders a scrollable line-based view of the current file.
@@ -22,18 +40,18 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
     if (key.pageDown) { onScrollPreview(Math.max(3, Math.floor(visibleRows / 2))); return }
   }, { isActive })
 
-  const previewWidth = Math.floor(columns * 2 / 5) - 4  // ~40% minus borders
+  const contentWidth = Math.max(1, columns - 4)  // subtract borders + padding
 
   let lines: string[] = []
   if (fileType === 'markdown') {
-    lines = renderMarkdownLines(content, previewWidth)
+    lines = renderMarkdownLines(content, contentWidth)
   } else if (fileType === 'json') {
     lines = renderJsonLines(content)
   }
 
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
-  const visibleLines = lines.slice(scrollOffset, scrollOffset + visibleRows)
+  const visibleLines = sliceByRows(lines, scrollOffset, visibleRows, contentWidth)
 
   return (
     <Box
@@ -48,9 +66,9 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
           <Text color={mocha.overlay0}>   Edit freely — save with Ctrl+S</Text>
         </Box>
       ) : (
-        <Box flexDirection="column" paddingX={1}>
+        <Box flexDirection="column" paddingLeft={1}>
           {visibleLines.map((line, i) => (
-            <Text key={scrollOffset + i} wrap="truncate">{line}</Text>
+            <Text key={scrollOffset + i} wrap="wrap">{line}</Text>
           ))}
         </Box>
       )}
