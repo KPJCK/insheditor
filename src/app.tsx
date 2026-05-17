@@ -129,17 +129,17 @@ export function App({ initialPath }: AppProps) {
     if (input === 'e') { handleToggleExplorer(); return }
     if (input === 'r') {
       if (focus === 'explorer' && !editorOpen) {
-        // Only open the editor when a file is actually selected (not a dir or empty explorer)
+        // Auto-load the file only when a non-directory entry is selected;
+        // if a dir is selected (or explorer is empty), still open the editor
+        // with the existing buffer so Ctrl+R always has an effect.
         const entry = explorer.visibleEntries[explorer.selectedIndex]
         if (entry && !entry.isDir) {
           const lines = file.openFile(entry.path)
           editor.dispatch({ type: 'SET_LINES', lines })
           setPreviewScrollOffset(0)
-          handleToggleEditor()
         }
-      } else {
-        handleToggleEditor()
       }
+      handleToggleEditor()
       return
     }
     if (input === 'w') { handleToggleFocusMode(); return }
