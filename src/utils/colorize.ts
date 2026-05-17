@@ -1,3 +1,7 @@
+// NOTE: Both regexes use the `g` flag. The `g` flag maintains lastIndex state
+// between calls on the same regex object — safe for .replace() (which always
+// resets lastIndex) but will silently produce every-other-match bugs if used
+// with .test() or .exec(). Always use these via .replace(), never .test()/.exec().
 const HEX_RE = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g
 const RGB_RE = /\brgba?\(\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})\s*,\s*(-?\d{1,3})(?:\s*,\s*[\d.]+)?\s*\)/g
 
