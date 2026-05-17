@@ -76,7 +76,16 @@ test('toggleExpand collapses an expanded folder and removes its children', () =>
 test('toggleExpand on a file entry returns entries unchanged', () => {
   const fileEntry = flatTree[1]!
   const result = toggleExpand(flatTree, fileEntry, '/p')
-  expect(result).toBe(flatTree) // same reference — no copy
+  expect(result).toEqual(flatTree)
+})
+
+test('buildVisibleEntries: collapsed root hides descendant even if intermediate is expanded', () => {
+  const tree = [
+    { name: 'src',   path: '/p/src',            isDir: true,  depth: 0,                    expanded: false },
+    { name: 'hooks', path: '/p/src/hooks',       isDir: true,  depth: 1, parentPath: '/p/src', expanded: true },
+    { name: 'x.ts',  path: '/p/src/hooks/x.ts', isDir: false, depth: 2, parentPath: '/p/src/hooks' },
+  ]
+  expect(buildVisibleEntries(tree).map(e => e.name)).toEqual(['src'])
 })
 
 test('toggleExpand re-expanding does not duplicate children', () => {

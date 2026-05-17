@@ -32,16 +32,22 @@ export function buildTree(dir: string, depth = 0): FileEntry[] {
 
 export function buildVisibleEntries(allEntries: FileEntry[]): FileEntry[] {
   const visible: FileEntry[] = []
-  const expandedPaths = new Set(
-    allEntries.filter(e => e.isDir && e.expanded).map(e => e.path)
-  )
+  // Track paths of entries that are themselves visible — an entry is only
+  // admitted if its parentPath is in this set (full ancestor chain check).
+  const visiblePaths = new Set<string>()
   for (const entry of allEntries) {
     if (entry.depth === 0) {
       visible.push(entry)
+      visiblePaths.add(entry.path)
       continue
     }
-    if (entry.parentPath && expandedPaths.has(entry.parentPath)) {
-      visible.push(entry)
+    if (entry.parentPath && visiblePaths.has(entry.parentPath)) {
+      // Parent is visible — but only show this entry if the parent is expanded
+      const parent = allEntries.find(e => e.path === entry.parentPath)
+      if (parent?.expanded) {
+        visible.push(entry)
+        visiblePaths.add(entry.path)
+      }
     }
   }
   return visible
