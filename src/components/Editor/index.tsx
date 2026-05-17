@@ -86,7 +86,7 @@ function Editor({
       borderColor={isActive ? mocha.mauve : mocha.overlay0}
     >
       <Box flexDirection="row">
-        <Box flexGrow={1} flexDirection="column">
+        <Box flexGrow={1} flexDirection="column" paddingLeft={2} paddingRight={2}>
           {renderLines()}
         </Box>
         {scrollbar.length > 0 && (

@@ -13,7 +13,7 @@ import type { PreviewProps } from './types.js'
  * When isActive, arrow keys and Page Up/Down scroll the content.
  */
 function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, visibleRows, onNextPanel, availableWidth }: PreviewProps) {
-  const contentWidth = Math.max(1, availableWidth - 2 - 1)  // subtract panel borders (left+right) + scrollbar column
+  const contentWidth = Math.max(1, availableWidth - 2 - 1 - 4)  // subtract panel borders (left+right) + scrollbar + padding (2 left, 2 right)
 
   const lines = useMemo(() => {
     if (fileType === 'markdown') return renderMarkdownLines(content, contentWidth)
@@ -71,7 +71,7 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
         </Box>
       ) : (
         <Box flexDirection="row">
-          <Box flexGrow={1} flexDirection="column" paddingLeft={1} overflow="hidden">
+          <Box flexGrow={1} flexDirection="column" paddingLeft={2} paddingRight={2} overflow="hidden">
             {padded.map((line, i) => (
               <Text key={scrollOffset + i} wrap="truncate">{line || ' '}</Text>
             ))}
