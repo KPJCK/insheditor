@@ -2,6 +2,7 @@ import { Box, Text, useInput } from 'ink'
 import { useEffect } from 'react'
 import { mocha } from '../../theme/mocha.js'
 import { highlightJsonLine } from './jsonHighlight.js'
+import { buildScrollbar } from '../../utils/scrollbar.js'
 import type { EditorProps } from './types.js'
 
 /**
@@ -54,6 +55,30 @@ function Editor({
   }, [cursor.row, visibleRows, dispatch])
 
   const visibleLines = lines.slice(scrollOffset, scrollOffset + visibleRows)
+  const scrollbar = buildScrollbar(lines.length, scrollOffset, visibleRows)
+
+  const renderLines = () => visibleLines.map((line, visIdx) => {
+    const absRow = visIdx + scrollOffset
+    const isActiveLine = absRow === cursor.row
+
+    if (!isActiveLine) {
+      const rendered = fileType === 'json' ? highlightJsonLine(line) : line
+      return <Text key={absRow} wrap="wrap">{rendered}</Text>
+    }
+
+    const before = line.slice(0, cursor.col)
+    const atCursor = line[cursor.col] ?? ' '
+    const after = line.slice(cursor.col + 1)
+    const beforeStr = fileType === 'json' ? highlightJsonLine(before) : before
+
+    return (
+      <Box key={absRow} flexDirection="row">
+        <Text>{beforeStr}</Text>
+        <Text backgroundColor={mocha.text} color={mocha.base}>{atCursor}</Text>
+        <Text>{fileType === 'json' ? highlightJsonLine(after) : after}</Text>
+      </Box>
+    )
+  })
 
   return (
     <Box
@@ -62,28 +87,16 @@ function Editor({
       borderStyle="round"
       borderColor={isActive ? mocha.mauve : mocha.overlay0}
     >
-      {visibleLines.map((line, visIdx) => {
-        const absRow = visIdx + scrollOffset
-        const isActiveLine = absRow === cursor.row
-
-        if (!isActiveLine) {
-          const rendered = fileType === 'json' ? highlightJsonLine(line) : line
-          return <Text key={absRow} wrap="wrap">{rendered}</Text>
-        }
-
-        const before = line.slice(0, cursor.col)
-        const atCursor = line[cursor.col] ?? ' '
-        const after = line.slice(cursor.col + 1)
-        const beforeStr = fileType === 'json' ? highlightJsonLine(before) : before
-
-        return (
-          <Box key={absRow} flexDirection="row">
-            <Text>{beforeStr}</Text>
-            <Text backgroundColor={mocha.text} color={mocha.base}>{atCursor}</Text>
-            <Text>{fileType === 'json' ? highlightJsonLine(after) : after}</Text>
+      <Box flexDirection="row">
+        <Box flexGrow={1} flexDirection="column">
+          {renderLines()}
+        </Box>
+        {scrollbar.length > 0 && (
+          <Box width={1} flexDirection="column">
+            {scrollbar.map((char, i) => <Text key={i}>{char}</Text>)}
           </Box>
-        )
-      })}
+        )}
+      </Box>
     </Box>
   )
 }

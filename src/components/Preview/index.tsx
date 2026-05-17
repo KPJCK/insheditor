@@ -3,6 +3,7 @@ import { mocha } from '../../theme/mocha.js'
 import { renderMarkdownLines } from '../../renderers/markdown.js'
 import { renderJsonLines } from '../../renderers/json-tree.js'
 import { effectiveRows } from '../../utils/visibleLength.js'
+import { buildScrollbar } from '../../utils/scrollbar.js'
 import type { PreviewProps } from './types.js'
 
 function sliceByRows(lines: string[], offset: number, maxRows: number, width: number): string[] {
@@ -51,7 +52,9 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
 
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
+  const totalLines = lines.length
   const visibleLines = sliceByRows(lines, scrollOffset, visibleRows, contentWidth)
+  const scrollbar = buildScrollbar(totalLines, scrollOffset, visibleRows)
 
   return (
     <Box
@@ -66,10 +69,17 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
           <Text color={mocha.overlay0}>   Edit freely — save with Ctrl+S</Text>
         </Box>
       ) : (
-        <Box flexDirection="column" paddingLeft={1}>
-          {visibleLines.map((line, i) => (
-            <Text key={scrollOffset + i} wrap="wrap">{line}</Text>
-          ))}
+        <Box flexDirection="row">
+          <Box flexGrow={1} flexDirection="column" paddingLeft={1}>
+            {visibleLines.map((line, i) => (
+              <Text key={scrollOffset + i} wrap="wrap">{line}</Text>
+            ))}
+          </Box>
+          {scrollbar.length > 0 && (
+            <Box width={1} flexDirection="column">
+              {scrollbar.map((char, i) => <Text key={i}>{char}</Text>)}
+            </Box>
+          )}
         </Box>
       )}
     </Box>
