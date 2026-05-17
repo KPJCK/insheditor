@@ -12,6 +12,14 @@ import type { PreviewProps } from './types.js'
  * When isActive, arrow keys and Page Up/Down scroll the content.
  */
 function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, visibleRows, onNextPanel, availableWidth }: PreviewProps) {
+  const contentWidth = Math.max(1, availableWidth - 2 - 1)  // subtract panel borders (left+right) + scrollbar column
+
+  const lines = useMemo(() => {
+    if (fileType === 'markdown') return renderMarkdownLines(content, contentWidth)
+    if (fileType === 'json') return renderJsonLines(content)
+    return []
+  }, [content, fileType, contentWidth])
+
   const scrollBy = (delta: number) => {
     const maxOffset = Math.max(0, lines.length - visibleRows)
     const target    = Math.max(0, Math.min(scrollOffset + delta, maxOffset))
@@ -26,14 +34,6 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
     if (key.pageUp) { scrollBy(-Math.max(3, Math.floor(visibleRows / 2))); return }
     if (key.pageDown) { scrollBy(Math.max(3, Math.floor(visibleRows / 2))); return }
   }, { isActive })
-
-  const contentWidth = Math.max(1, availableWidth - 2 - 1)  // subtract panel borders (left+right) + scrollbar column
-
-  const lines = useMemo(() => {
-    if (fileType === 'markdown') return renderMarkdownLines(content, contentWidth)
-    if (fileType === 'json') return renderJsonLines(content)
-    return []
-  }, [content, fileType, contentWidth])
 
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
