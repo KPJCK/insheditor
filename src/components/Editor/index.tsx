@@ -54,8 +54,9 @@ function Editor({
     dispatch({ type: 'ADJUST_SCROLL', visibleRows })
   }, [cursor.row, visibleRows, dispatch])
 
-  const BUFFER = 4
-  const visibleLines = lines.slice(scrollOffset, scrollOffset + visibleRows + BUFFER)
+  const sliced = lines.slice(scrollOffset, scrollOffset + visibleRows)
+  const visibleLines = [...sliced]
+  while (visibleLines.length < visibleRows) visibleLines.push('')
   const scrollbar = buildScrollbar(lines.length, scrollOffset, visibleRows)
 
   const renderLines = () => visibleLines.map((line, visIdx) => {

@@ -12,14 +12,20 @@ import type { PreviewProps } from './types.js'
  * When isActive, arrow keys and Page Up/Down scroll the content.
  */
 function Preview({ content, fileType, filePath, isActive, scrollOffset, onScrollPreview, focusMode, visibleRows, onToggleFocusMode, onNextPanel, availableWidth }: PreviewProps) {
+  const scrollBy = (delta: number) => {
+    const maxOffset = Math.max(0, lines.length - visibleRows)
+    const target    = Math.max(0, Math.min(scrollOffset + delta, maxOffset))
+    const actual    = target - scrollOffset
+    if (actual !== 0 && onScrollPreview) onScrollPreview(actual)
+  }
+
   useInput((input, key) => {
     if (key.ctrl && input === 'w') { onToggleFocusMode(); return }
     if (key.tab) { onNextPanel(); return }
-    if (!onScrollPreview) return
-    if (key.upArrow) { onScrollPreview(-1); return }
-    if (key.downArrow) { onScrollPreview(1); return }
-    if (key.pageUp) { onScrollPreview(-Math.max(3, Math.floor(visibleRows / 2))); return }
-    if (key.pageDown) { onScrollPreview(Math.max(3, Math.floor(visibleRows / 2))); return }
+    if (key.upArrow) { scrollBy(-1); return }
+    if (key.downArrow) { scrollBy(1); return }
+    if (key.pageUp) { scrollBy(-Math.max(3, Math.floor(visibleRows / 2))); return }
+    if (key.pageDown) { scrollBy(Math.max(3, Math.floor(visibleRows / 2))); return }
   }, { isActive })
 
   const contentWidth = Math.max(1, availableWidth - 2 - 1)  // subtract panel borders (left+right) + scrollbar column
@@ -32,11 +38,12 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
 
   const ext = filePath && filePath.includes('.') ? filePath.split('.').pop()! : ''
 
-  const BUFFER = 4
-  const visibleLines = useMemo(
-    () => lines.slice(scrollOffset, scrollOffset + visibleRows + BUFFER),
-    [lines, scrollOffset, visibleRows]
-  )
+  const padded = useMemo(() => {
+    const sliced = lines.slice(scrollOffset, scrollOffset + visibleRows)
+    const result = [...sliced]
+    while (result.length < visibleRows) result.push('')
+    return result
+  }, [lines, scrollOffset, visibleRows])
 
   const scrollbar = useMemo(
     () => buildScrollbar(lines.length, scrollOffset, visibleRows),
@@ -60,7 +67,7 @@ function Preview({ content, fileType, filePath, isActive, scrollOffset, onScroll
       ) : (
         <Box flexDirection="row">
           <Box flexGrow={1} flexDirection="column" paddingLeft={1} overflow="hidden">
-            {visibleLines.map((line, i) => (
+            {padded.map((line, i) => (
               <Text key={scrollOffset + i} wrap="truncate">{line || ' '}</Text>
             ))}
           </Box>
